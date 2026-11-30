@@ -24,6 +24,7 @@ export interface Dictionary {
     readonly music: string;
     readonly coordinates: string;
     readonly about: string;
+    readonly contact: string;
   };
   readonly header: {
     readonly themeLight: string;
@@ -127,6 +128,31 @@ export interface Dictionary {
     readonly paragraph1: string;
     readonly paragraph2: string;
   };
+  readonly contact: {
+    readonly eyebrow: string;
+    readonly title: string;
+    readonly lede: string;
+    readonly directHeading: string;
+    readonly emailLabel: string;
+    readonly copy: string;
+    readonly copied: string;
+    readonly copyAriaLabel: string;
+    readonly externalHint: string;
+    readonly form: {
+      readonly heading: string;
+      readonly name: string;
+      readonly email: string;
+      readonly subject: string;
+      readonly message: string;
+      readonly send: string;
+      readonly required: string;
+      readonly invalidEmail: string;
+      readonly sending: string;
+      readonly success: string;
+      readonly error: string;
+      readonly rateLimited: string;
+    };
+  };
   readonly shared: {
     /** Used verbatim on both the home page (as a pull quote) and the about page. */
     readonly everyTrackStory: string;
@@ -149,6 +175,7 @@ export interface Dictionary {
     readonly music: { readonly title: string; readonly description: string };
     readonly coordinates: { readonly title: string; readonly description: string };
     readonly about: { readonly title: string; readonly description: string };
+    readonly contact: { readonly title: string; readonly description: string };
     readonly aiCheck: { readonly title: string; readonly description: string };
   };
 }
@@ -160,6 +187,7 @@ export const translations: Record<Lang, Dictionary> = {
       music: 'Music',
       coordinates: 'Coordinates',
       about: 'About',
+      contact: 'Contact',
     },
     header: {
       themeLight: 'Light',
@@ -288,6 +316,31 @@ export const translations: Record<Lang, Dictionary> = {
       paragraph2:
         "For the creator behind Roar of the Waves, music is not a profession, but a vital way to speak when words fall short. His only formal musical training is six years of private piano lessons at a local music school, alongside a short period playing in a gothic metal band. Those years left their mark, becoming the soil for a later attempt to bridge two distant musical worlds that have deeply shaped its creator: the heavy, expressive grandeur of Russian classical music (Sergei Rachmaninoff, Alexander Scriabin, Sergei Prokofiev, Alexander Glazunov, among others) and the nostalgic, melancholic film scores of 1960s and 1970s French and Italian cinema (François de Roubaix, Philippe Sarde, Ennio Morricone, Franco Mannino, and many more).",
     },
+    contact: {
+      eyebrow: 'Contact',
+      title: 'Let’s talk',
+      lede: 'Collaborations and questions about music.',
+      directHeading: 'Reach me directly',
+      emailLabel: 'Email',
+      copy: 'Copy',
+      copied: 'Copied',
+      copyAriaLabel: 'Copy email address',
+      externalHint: 'opens in a new tab',
+      form: {
+        heading: 'Write a message',
+        name: 'Your name',
+        email: 'Your email',
+        subject: 'Subject',
+        message: 'Message',
+        send: 'Send message',
+        required: 'This field is required.',
+        invalidEmail: 'Please enter a valid email address.',
+        sending: 'Sending…',
+        success: 'Thank you — your message has been sent. I will reply to the address you provided.',
+        error: 'Something went wrong and the message was not sent. Please try again later or write to',
+        rateLimited: 'Too many messages in a short time. Please try again in a few minutes.',
+      },
+    },
     shared: {
       everyTrackStory:
         'Every track is a self-contained story — a reflection on solitude, the beauty of fleeting moments, and the fragile stillness that settles after heavy thoughts.',
@@ -326,6 +379,11 @@ export const translations: Record<Lang, Dictionary> = {
         description:
           'The story behind Roar of the Waves: Russian romantic classicism meets 1960s–70s French and Italian film scores.',
       },
+      contact: {
+        title: 'Contact',
+        description:
+          'Get in touch with Roar of the Waves — collaborations and questions about the music.',
+      },
       aiCheck: {
         title: 'AI check',
         description:
@@ -339,6 +397,7 @@ export const translations: Record<Lang, Dictionary> = {
       music: 'Музыка',
       coordinates: 'Координаты',
       about: 'О проекте',
+      contact: 'Контакты',
     },
     header: {
       themeLight: 'Светлая',
@@ -467,6 +526,31 @@ export const translations: Record<Lang, Dictionary> = {
       paragraph2:
         'Для создателя Roar of the Waves музыка — не профессия, а насущный способ говорить тогда, когда не хватает слов. Его единственное формальное музыкальное образование — шесть лет индивидуальных занятий по классу фортепиано в местной музыкальной школе, наряду с недолгим периодом игры в готик-метал группе. Те годы оставили свой след, став почвой для более поздней попытки соединить два далёких музыкальных мира, глубоко повлиявших на его автора: тяжёлое, выразительное величие русской классической музыки (Сергей Рахманинов, Александр Скрябин, Сергей Прокофьев, Александр Глазунов и другие) и ностальгичные, меланхоличные саундтреки французского и итальянского кино 1960-х и 1970-х годов (Франсуа де Рубэ, Филипп Сард, Эннио Морриконе, Франко Маннино и многие другие).',
     },
+    contact: {
+      eyebrow: 'Контакты',
+      title: 'Давайте поговорим',
+      lede: 'Сотрудничество и вопросы о музыке.',
+      directHeading: 'Напрямую',
+      emailLabel: 'Почта',
+      copy: 'Копировать',
+      copied: 'Скопировано',
+      copyAriaLabel: 'Скопировать адрес почты',
+      externalHint: 'откроется в новой вкладке',
+      form: {
+        heading: 'Написать сообщение',
+        name: 'Ваше имя',
+        email: 'Ваша почта',
+        subject: 'Тема',
+        message: 'Сообщение',
+        send: 'Отправить',
+        required: 'Это поле обязательно.',
+        invalidEmail: 'Введите корректный адрес почты.',
+        sending: 'Отправляю…',
+        success: 'Спасибо — сообщение отправлено. Я отвечу на указанный адрес.',
+        error: 'Что-то пошло не так, и сообщение не отправилось. Попробуйте позже или напишите на',
+        rateLimited: 'Слишком много сообщений за короткое время. Попробуйте через несколько минут.',
+      },
+    },
     shared: {
       everyTrackStory:
         'Каждый трек — самостоятельная история: размышление об одиночестве, красоте мимолётных мгновений и хрупкой тишине, воцаряющейся после тяжёлых дум.',
@@ -504,6 +588,11 @@ export const translations: Record<Lang, Dictionary> = {
         title: 'О проекте',
         description:
           'История Roar of the Waves: русский романтический классицизм встречается с французскими и итальянскими киносаундтреками 1960–70-х годов.',
+      },
+      contact: {
+        title: 'Контакты',
+        description:
+          'Связаться с Roar of the Waves: сотрудничество и вопросы о музыке.',
       },
       aiCheck: {
         title: 'Проверка на ИИ',

@@ -35,6 +35,11 @@ const pages = (): Routes => [
       import('@features/about/about.component').then((m) => m.AboutComponent),
   },
   {
+    path: 'contact',
+    loadComponent: () =>
+      import('@features/contact/contact.component').then((m) => m.ContactComponent),
+  },
+  {
     path: '**',
     loadComponent: () =>
       import('@features/not-found/not-found.component').then((m) => m.NotFoundComponent),
