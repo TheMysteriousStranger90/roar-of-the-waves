@@ -233,6 +233,10 @@ const ENDPOINT = '/api/contact';
       min-width: 0;
       max-width: 100%;
       overflow-wrap: anywhere;
+      font-family: var(--font-display), serif;
+      font-size: 1.45rem;
+      font-weight: 400;
+      line-height: 1.25;
     }
 
     .direct__copy {
@@ -278,9 +282,10 @@ const ENDPOINT = '/api/contact';
     .field__control {
       width: 100%;
       padding: 0.6rem 0.85rem;
-      font: inherit;
-      font-size: 1rem; /* keep >= 16px: smaller inputs make iOS Safari zoom the page on focus */
-      line-height: 1.4;
+      font-family: var(--font-display), serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+      line-height: 1.3;
       color: var(--c-ink);
       background: transparent;
       border: 1px solid var(--c-line);
