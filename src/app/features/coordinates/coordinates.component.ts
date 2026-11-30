@@ -109,7 +109,6 @@ type Category = 'cinema' | 'music' | 'literature';
   styles: `
     .page-title {
       font-size: var(--step-3);
-      text-transform: uppercase;
       margin-block: var(--space-s) var(--space-l);
     }
 

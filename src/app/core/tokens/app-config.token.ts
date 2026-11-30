@@ -21,6 +21,11 @@ export interface ShareImage {
   readonly alt: string;
 }
 
+export interface ContactInfo {
+  /** Public mailbox of the project: shown on the Contact page and used by its form. */
+  readonly email: string;
+}
+
 export interface AppConfig {
   readonly projectName: string;
   readonly tagline: string;
@@ -31,6 +36,7 @@ export interface AppConfig {
   readonly musicEndpoint: string;
   readonly literatureEndpoint: string;
   readonly social: readonly SocialLink[];
+  readonly contact: ContactInfo;
   readonly developer: DeveloperCredit;
 }
 
@@ -56,6 +62,9 @@ export const defaultAppConfig: AppConfig = {
     { label: 'YouTube', href: 'https://www.youtube.com/channel/UCVDhx9HL3iWCJN8e9kteXyg' },
     { label: 'Discogs', href: 'https://www.discogs.com/artist/18169269-Roar-of-the-Waves' },
   ],
+  contact: {
+    email: 'roar_of_the_waves@outlook.com',
+  },
   developer: {
     name: 'Bohdan Harabadzhyu (Bogdan Garabagiu)',
     website: 'https://bohdan-harabadzhyu-homepage.vercel.app/',

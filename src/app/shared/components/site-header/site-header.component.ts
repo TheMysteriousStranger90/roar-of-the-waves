@@ -26,6 +26,7 @@ type Theme = 'light' | 'dark';
           <a [routerLink]="lang.link('/')" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">{{ t().nav.home }}</a>
           <a [routerLink]="lang.link('/music')" routerLinkActive="is-active">{{ t().nav.music }}</a>
           <a [routerLink]="lang.link('/about')" routerLinkActive="is-active">{{ t().nav.about }}</a>
+          <a [routerLink]="lang.link('/contact')" routerLinkActive="is-active">{{ t().nav.contact }}</a>
         </nav>
 
         <div class="header__controls">

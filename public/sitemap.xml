@@ -60,4 +60,16 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://roar-of-the-waves.vercel.app/ru/about"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://roar-of-the-waves.vercel.app/about"/>
   </url>
+  <url>
+    <loc>https://roar-of-the-waves.vercel.app/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roar-of-the-waves.vercel.app/contact"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roar-of-the-waves.vercel.app/ru/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roar-of-the-waves.vercel.app/contact"/>
+  </url>
+  <url>
+    <loc>https://roar-of-the-waves.vercel.app/ru/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roar-of-the-waves.vercel.app/contact"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roar-of-the-waves.vercel.app/ru/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roar-of-the-waves.vercel.app/contact"/>
+  </url>
 </urlset>

@@ -38,7 +38,7 @@ every route into its own `index.html`) and then `scripts/postbuild.mjs`, which w
 
 ## Prerendering, SEO and hosting
 
-- All pages exist twice — English at `/`, `/music`, `/ai-check`, `/coordinates`, `/about` and Russian under
+- All pages exist twice — English at `/`, `/music`, `/ai-check`, `/coordinates`, `/about`, `/contact` and Russian under
   `/ru/…` — and are prerendered at build time, so crawlers and link-preview bots (Telegram, VK, Facebook, X)
   get the real HTML: title, description, Open Graph / Twitter tags, canonical and `hreflang` links.
 - `src/index.html` carries static Open Graph defaults; `SeoService` overwrites them per page and language.
@@ -51,6 +51,24 @@ every route into its own `index.html`) and then `scripts/postbuild.mjs`, which w
   `angular.json` (it would add an inline `onload` handler) and the theme bootstrap lives in `public/theme-init.js`.
   If you embed another third-party service, add its origin to the matching directive.
 
+## Contact form
+
+The Contact page (`/contact`, `/ru/contact`) posts to `api/contact.ts`, a Vercel Function (Node.js runtime) that
+validates the message and sends it to the project mailbox through the [Resend](https://resend.com) REST API.
+The visitor's address is set as `Reply-To`. Spam protection: hidden honeypot field, same-origin check, length
+limits and a best-effort per-IP throttle (5 messages / 10 min per function instance).
+
+Setup (once):
+
+1. Create a Resend account **with the address that should receive the messages** and make an API key.
+2. In Vercel → Project → Settings → Environment Variables add `RESEND_API_KEY` (and optionally
+   `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` — see `.env.example`) for Production and Preview, then redeploy.
+3. Optional: verify your own domain in Resend and set `CONTACT_FROM_EMAIL` to an address on it, so messages can
+   be delivered to any mailbox and do not come from the shared `onboarding@resend.dev` sender.
+
+`ng serve` does not run `api/`; test the form locally with `vercel dev` (needs `.env.local`). If the request
+fails, the form shows an error with a plain `mailto:` link as a fallback.
+
 ## Project structure
 
 ```
@@ -58,7 +76,7 @@ src/
 ├── app/
 │   ├── core/        # services, models, tokens, i18n dictionary
 │   ├── shared/      # reusable components, pipes, directives
-│   └── features/    # pages (home, music, ai-check, coordinates, about, not-found)
+│   └── features/    # pages (home, music, ai-check, coordinates, about, contact, not-found)
 ├── assets/data/     # track catalogue
 ├── main.ts          # browser entry
 ├── main.server.ts   # prerender entry
