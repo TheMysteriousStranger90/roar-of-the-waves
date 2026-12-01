@@ -9,7 +9,7 @@ updates:
     groups:
       # Angular packages must move together; major versions go through `ng update` by hand.
       angular:
-        patterns: ['@angular/*', '@angular-devkit/*', 'angular-eslint']
+        patterns: ['@angular/*', 'angular-eslint']
         update-types: [minor, patch]
       tooling:
         patterns:
@@ -19,15 +19,22 @@ updates:
             'typescript-eslint',
             'prettier',
             'vitest',
-            'vite',
             '@playwright/test',
             '@axe-core/*',
           ]
         update-types: [minor, patch]
     ignore:
+      # Major Angular versions (and angular-eslint, which follows them) need `ng update` and its
+      # migrations.
       - dependency-name: '@angular/*'
         update-types: [version-update:semver-major]
-      - dependency-name: '@angular-devkit/*'
+      - dependency-name: 'angular-eslint'
+        update-types: [version-update:semver-major]
+      # Angular pins the TypeScript range (Angular 22: >=6.0 <6.1); `ng update` moves it.
+      - dependency-name: 'typescript'
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      # Node typings must match the oldest Node.js the project runs on (see "engines").
+      - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
