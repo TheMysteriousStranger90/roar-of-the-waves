@@ -1,49 +1,82 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
-<head>
-  <meta charset="utf-8" />
-  <title>Roar of the Waves</title>
-  <base href="/" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#0a0a0a" />
-  <meta name="description" content="Roar of the Waves — a one-man neoclassical project of dark piano and cinematic soundscapes." />
-  <!--
+  <head>
+    <meta charset="utf-8" />
+    <title>Roar of the Waves</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta
+      name="description"
+      content="Roar of the Waves — a one-man neoclassical project of dark piano and cinematic soundscapes."
+    />
+    <!--
     Static defaults for link previews and for the client-rendered 404 shell. Every prerendered page
     overwrites these through SeoService with its own title, description, URL and language.
   -->
-  <meta property="og:site_name" content="Roar of the Waves" />
-  <meta property="og:type" content="music.musician" />
-  <meta property="og:title" content="Roar of the Waves" />
-  <meta property="og:description" content="Dark piano and cinematic soundscapes — a one-man neoclassical project." />
-  <meta property="og:image" content="https://roar-of-the-waves.vercel.app/og-image.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Roar of the Waves — a storm-worn lighthouse standing alone in the open sea" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Roar of the Waves" />
-  <meta name="twitter:description" content="Dark piano and cinematic soundscapes — a one-man neoclassical project." />
-  <meta name="twitter:image" content="https://roar-of-the-waves.vercel.app/og-image.jpg" />
-  <!-- Applies the saved theme before first paint, so the prerendered page does not flash dark → light. -->
-  <script src="/theme-init.js"></script>
-  <noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
-  <link rel="icon" href="favicon.ico" sizes="any" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="apple-touch-icon" href="apple-touch-icon-180.png" />
-  <!-- Fonts are self-hosted (see src/styles/_fonts.scss). Preload only what the first screen uses. -->
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-garamond-latin-300-normal.woff2" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-garamond-latin-400-normal.woff2" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/inter-latin-400-normal.woff2" />
-  <!-- LCP image of the home page: discoverable from the HTML instead of after Angular boots -->
-  <link
-    rel="preload"
-    as="image"
-    type="image/avif"
-    fetchpriority="high"
-    imagesrcset="/assets/images/hero/hero-640.avif 640w, /assets/images/hero/hero-1024.avif 1024w, /assets/images/hero/hero-1440.avif 1440w, /assets/images/hero/hero-2000.avif 2000w"
-    imagesizes="100vw"
-  />
-</head>
-<body>
-<rotw-root></rotw-root>
-</body>
+    <meta property="og:site_name" content="Roar of the Waves" />
+    <meta property="og:type" content="music.musician" />
+    <meta property="og:title" content="Roar of the Waves" />
+    <meta
+      property="og:description"
+      content="Dark piano and cinematic soundscapes — a one-man neoclassical project."
+    />
+    <meta property="og:image" content="https://roar-of-the-waves.vercel.app/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Roar of the Waves — a storm-worn lighthouse standing alone in the open sea"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Roar of the Waves" />
+    <meta
+      name="twitter:description"
+      content="Dark piano and cinematic soundscapes — a one-man neoclassical project."
+    />
+    <meta name="twitter:image" content="https://roar-of-the-waves.vercel.app/og-image.jpg" />
+    <!-- Applies the saved theme before first paint, so the prerendered page does not flash dark → light. -->
+    <script src="/theme-init.js"></script>
+    <noscript
+      ><style>
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+      </style></noscript
+    >
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="apple-touch-icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <!--
+    Fonts are self-hosted (see src/styles/_fonts.scss). Preload only what the first screen uses.
+    scripts/postbuild.mjs swaps these for the Cyrillic files on /ru pages and adds the hero image
+    preload (LCP) to the home pages only, since this template is shared by every page.
+  -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/fonts/cormorant-garamond-latin-300-normal.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/fonts/cormorant-garamond-latin-400-normal.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/fonts/inter-latin-400-normal.woff2"
+    />
+  </head>
+  <body>
+    <rotw-root></rotw-root>
+  </body>
 </html>

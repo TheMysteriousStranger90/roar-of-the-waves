@@ -24,7 +24,7 @@ import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.dir
 
       <rotw-soundcloud-player
         [trackUrl]="track().url"
-        [trackTitle]="mainTitle()"
+        [frameTitle]="t().trackCard.playerTitle.replace('{title}', mainTitle())"
       />
 
       <a class="card__link" [href]="track().url" target="_blank" rel="noopener noreferrer">
@@ -33,7 +33,9 @@ import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.dir
     </article>
   `,
   styles: `
-    :host { display: block; }
+    :host {
+      display: block;
+    }
 
     .card {
       display: grid;
@@ -76,11 +78,15 @@ import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.dir
       padding-bottom: 0.25rem;
       transition: border-color var(--dur) var(--ease);
 
-      &:hover { border-color: var(--c-ink); }
+      &:hover {
+        border-color: var(--c-ink);
+      }
     }
 
     @media (max-width: 40rem) {
-      .card__head { grid-template-columns: 2.5rem 1fr; }
+      .card__head {
+        grid-template-columns: 2.5rem 1fr;
+      }
     }
   `,
 })
@@ -92,15 +98,11 @@ export class TrackCardComponent {
 
   /** The Russian title is shown first when the UI is in Russian, English otherwise. */
   protected readonly mainTitle = computed(() =>
-    this.lang.lang() === 'ru' && this.track().titleRu
-      ? this.track().titleRu
-      : this.track().titleEn,
+    this.lang.lang() === 'ru' && this.track().titleRu ? this.track().titleRu : this.track().titleEn,
   );
 
   protected readonly subTitle = computed(() =>
-    this.lang.lang() === 'ru' && this.track().titleRu
-      ? this.track().titleEn
-      : this.track().titleRu,
+    this.lang.lang() === 'ru' && this.track().titleRu ? this.track().titleEn : this.track().titleRu,
   );
 
   protected readonly mainLang = computed(() =>

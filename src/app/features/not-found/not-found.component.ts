@@ -24,7 +24,10 @@ import { SeoService } from '@core/services/seo.service';
       gap: var(--space-m);
     }
 
-    .nf__title { font-size: var(--step-3); text-transform: uppercase; }
+    .nf__title {
+      font-size: var(--step-3);
+      text-transform: uppercase;
+    }
 
     .nf__cta {
       justify-self: start;
@@ -34,7 +37,10 @@ import { SeoService } from '@core/services/seo.service';
       text-transform: uppercase;
       border: 1px solid var(--c-ink);
 
-      &:hover { background: var(--c-ink); color: var(--c-paper); }
+      &:hover {
+        background: var(--c-ink);
+        color: var(--c-paper);
+      }
     }
   `,
 })
@@ -44,6 +50,9 @@ export class NotFoundComponent {
   private readonly seo = inject(SeoService);
 
   constructor() {
-    effect(() => this.seo.applyNotFound(this.t().notFound.title));
+    effect(() => {
+      const { title, text } = this.t().notFound;
+      this.seo.applyNotFound(title, text);
+    });
   }
 }

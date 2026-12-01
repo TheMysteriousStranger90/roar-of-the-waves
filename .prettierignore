@@ -1,0 +1,9 @@
+/dist
+/.angular
+/coverage
+/playwright-report
+/test-results
+package-lock.json
+# Data and prose: formatted by hand
+src/assets/data
+*.md

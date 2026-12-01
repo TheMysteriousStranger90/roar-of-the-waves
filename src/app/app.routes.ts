@@ -16,8 +16,7 @@ const pages = (): Routes => [
   { path: '', component: HomeComponent },
   {
     path: 'music',
-    loadComponent: () =>
-      import('@features/music/music.component').then((m) => m.MusicComponent),
+    loadComponent: () => import('@features/music/music.component').then((m) => m.MusicComponent),
   },
   {
     path: 'ai-check',
@@ -31,8 +30,7 @@ const pages = (): Routes => [
   },
   {
     path: 'about',
-    loadComponent: () =>
-      import('@features/about/about.component').then((m) => m.AboutComponent),
+    loadComponent: () => import('@features/about/about.component').then((m) => m.AboutComponent),
   },
   {
     path: 'contact',

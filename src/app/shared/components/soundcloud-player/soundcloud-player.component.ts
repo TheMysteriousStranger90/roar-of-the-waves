@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { SafeResourceUrlPipe } from '@shared/pipes/safe-resource-url.pipe';
 
@@ -20,17 +15,18 @@ const SOUNDCLOUD_TRACK_PREFIX = 'https://soundcloud.com/';
       <iframe
         class="player"
         [src]="url | safeResourceUrl"
-        [title]="'SoundCloud player: ' + trackTitle()"
+        [title]="frameTitle()"
         height="140"
         loading="lazy"
-        frameborder="0"
         allow="autoplay; encrypted-media"
         scrolling="no"
       ></iframe>
     }
   `,
   styles: `
-    :host { display: block; }
+    :host {
+      display: block;
+    }
 
     .player {
       width: 100%;
@@ -41,8 +37,8 @@ const SOUNDCLOUD_TRACK_PREFIX = 'https://soundcloud.com/';
 })
 export class SoundcloudPlayerComponent {
   readonly trackUrl = input.required<string>();
-  readonly trackTitle = input<string>('');
-  readonly compact = input<boolean>(false);
+  /** Accessible name of the iframe (already localized by the caller). */
+  readonly frameTitle = input.required<string>();
 
   protected readonly embedUrl = computed<string | null>(() => {
     const source = this.trackUrl();

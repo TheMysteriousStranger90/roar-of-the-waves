@@ -4,8 +4,8 @@ Official website for the one-man musical project **Roar of the Waves** — dark 
 
 ## Stack
 
-- Angular 19 (standalone components, no NgModules)
-- Signals for state, `ChangeDetectionStrategy.OnPush`
+- Angular 22 (standalone components, no NgModules), built with `@angular/build`
+- Signals for state, `ChangeDetectionStrategy.OnPush`, zoneless change detection (no zone.js)
 - TypeScript strict + `strictTemplates`, `noUncheckedIndexedAccess`
 - Lazy-loaded routes
 - Static prerendering (`@angular/ssr`, `outputMode: "static"`) with client hydration
@@ -18,7 +18,7 @@ Official website for the one-man musical project **Roar of the Waves** — dark 
 
 ## Getting started
 
-Install dependencies and start the dev server:
+Requires Node.js 22.22.3+, 24.15+ or 26+ (as Angular 22 does). Install dependencies and start the dev server:
 
 ```bash
 npm install
@@ -81,8 +81,11 @@ src/
 ├── main.ts          # browser entry
 ├── main.server.ts   # prerender entry
 └── styles/          # design tokens, reset, global styles
-public/              # robots.txt, sitemap.xml, og-image.jpg, favicons, fonts
-scripts/             # postbuild.mjs (404.html)
+api/                 # Vercel Functions (contact form), type-checked with tsconfig.api.json
+public/              # robots.txt, sitemap.xml, site.webmanifest, og-image.jpg, favicons, fonts
+scripts/             # postbuild.mjs (page-specific preloads, 404.html)
+tests/api/           # unit tests of the contact API
+e2e/                 # Playwright tests and the Vercel-like static server they use
 ```
 
 ## Internationalization
@@ -99,11 +102,32 @@ redirected, and English is what a first-time visitor sees.
 Dark is the default theme. Visitors can switch to light mode from the
 header; the choice is persisted to `localStorage`.
 
+## Code quality and tests
+
+| Command                | What it does                                                                     |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| `npm run format`       | Formats the code with Prettier (`format:check` only checks)                      |
+| `npm run lint`         | ESLint with `angular-eslint`, including the inline templates and their a11y rules |
+| `npm run typecheck`    | Type-checks `api/`, the tests and the test configs (the app is checked by `ng build`) |
+| `npm test`             | Unit tests (Vitest): i18n paths, data models and JSON files, the contact API     |
+| `npm run e2e`          | End-to-end tests (Playwright) against the production build — run `npm run build` first |
+
+Unit tests sit next to the code (`src/**/*.spec.ts`); the contact API tests live in `tests/api/`,
+because every file inside `api/` would be deployed as a Vercel Function.
+
+The e2e tests (`e2e/`) serve `dist/` with `e2e/static-server.mjs`, which mimics Vercel: clean URLs,
+`404.html` with status 404, and the headers of `vercel.json`, including the CSP. Every test fails on a
+console error, an uncaught exception or a CSP violation. They cover the SEO tags of every page listed in
+`public/sitemap.xml`, hydration, the language and theme switches, the 404 page, the contact form (the API
+is stubbed) and an axe accessibility check. First run: `npx playwright install chromium`.
+
 ## Continuous integration
 
-Every push and pull request against `main` runs
-[`.github/workflows/ci.yml`](./.github/workflows/ci.yml), which installs
-dependencies and builds the app in production mode.
+Every push and pull request against `master` or `develop` runs
+[`.github/workflows/ci.yml`](./.github/workflows/ci.yml) on Node.js 22: formatting, lint, type checks,
+unit tests, the production build and the e2e tests (the Playwright report is uploaded when they fail).
+Dependabot ([`.github/dependabot.yml`](./.github/dependabot.yml)) proposes weekly dependency updates
+against `develop`; Angular major versions are left to `ng update`.
 
 ## Author
 

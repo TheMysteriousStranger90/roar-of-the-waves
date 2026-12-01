@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 
 import { BooksService } from '@core/services/books.service';
 import { FilmsService } from '@core/services/films.service';
@@ -7,13 +14,14 @@ import { LanguageService } from '@core/services/language.service';
 import { SeoService } from '@core/services/seo.service';
 import { BookShelf } from '@core/models/book.model';
 import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.directive';
+import { TablistKeyboardDirective } from '@shared/directives/tablist-keyboard.directive';
 
 type Category = 'cinema' | 'music' | 'literature';
 
 @Component({
   selector: 'rotw-coordinates',
   standalone: true,
-  imports: [RevealOnScrollDirective],
+  imports: [RevealOnScrollDirective, TablistKeyboardDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -23,85 +31,120 @@ type Category = 'cinema' | 'music' | 'literature';
         <p class="note prose">{{ t().coordinates.note }}</p>
 
         <div class="coordinates-body">
-          <div class="tabs" role="tablist">
-            <button type="button" class="tab" role="tab" [class.is-active]="category() === 'cinema'" [attr.aria-selected]="category() === 'cinema'" (click)="setCategory('cinema')">{{ t().coordinates.filmsHeading }}</button>
-            <button type="button" class="tab" role="tab" [class.is-active]="category() === 'music'" [attr.aria-selected]="category() === 'music'" (click)="setCategory('music')">{{ t().coordinates.musicHeading }}</button>
-            <button type="button" class="tab" role="tab" [class.is-active]="category() === 'literature'" [attr.aria-selected]="category() === 'literature'" (click)="setCategory('literature')">{{ t().coordinates.literatureHeading }}</button>
+          <div
+            class="tabs"
+            role="tablist"
+            rotwTablistKeyboard
+            [attr.aria-label]="t().coordinates.title"
+          >
+            @for (tab of tabs(); track tab.id) {
+              <button
+                type="button"
+                class="tab"
+                role="tab"
+                [id]="'tab-' + tab.id"
+                [class.is-active]="category() === tab.id"
+                [attr.aria-selected]="category() === tab.id"
+                [attr.aria-controls]="'panel-' + tab.id"
+                [attr.tabindex]="category() === tab.id ? 0 : -1"
+                (click)="setCategory(tab.id)"
+              >
+                {{ tab.label }}
+              </button>
+            }
           </div>
 
-          @switch (category()) {
-            @case ('cinema') {
-              @if (films.isLoading()) {
-                <p class="state">{{ t().coordinates.loading }}</p>
-              } @else if (films.hasError()) {
-                <p class="state" role="alert">{{ t().coordinates.error }}</p>
-              } @else if (films.byDecade().length === 0) {
-                <p class="state">{{ t().coordinates.empty }}</p>
-              } @else {
-                @for (group of films.byDecade(); track group.decade) {
-                  <div class="decade" rotwReveal>
-                    <h2 class="decade__label">{{ decadeLabel(group.decade) }}</h2>
+          <div
+            role="tabpanel"
+            [id]="'panel-' + category()"
+            [attr.aria-labelledby]="'tab-' + category()"
+          >
+            @switch (category()) {
+              @case ('cinema') {
+                @if (films.isLoading()) {
+                  <p class="state">{{ t().coordinates.loading }}</p>
+                } @else if (films.hasError()) {
+                  <p class="state" role="alert">{{ t().coordinates.error }}</p>
+                } @else if (films.byDecade().length === 0) {
+                  <p class="state">{{ t().coordinates.empty }}</p>
+                } @else {
+                  @for (group of films.byDecade(); track group.decade) {
+                    <div class="decade" rotwReveal>
+                      <h2 class="decade__label">{{ decadeLabel(group.decade) }}</h2>
 
-                    <ul class="film-list">
-                      @for (film of group.films; track film.id) {
-                        <li class="film-row">
-                          <span class="film-row__year">{{ film.year }}</span>
-                          <a class="film-row__title" [href]="film.url" target="_blank" rel="noopener noreferrer">{{ film.title }}</a>
-                        </li>
-                      }
-                    </ul>
-                  </div>
+                      <ul class="film-list">
+                        @for (film of group.films; track film.id) {
+                          <li class="film-row">
+                            <span class="film-row__year">{{ film.year }}</span>
+                            <a
+                              class="film-row__title"
+                              [href]="film.url"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              >{{ film.title }}</a
+                            >
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  }
+                }
+              }
+              @case ('music') {
+                @if (music.isLoading()) {
+                  <p class="state">{{ t().coordinates.loading }}</p>
+                } @else if (music.hasError()) {
+                  <p class="state" role="alert">{{ t().coordinates.error }}</p>
+                } @else if (music.byGenre().length === 0) {
+                  <p class="state">{{ t().coordinates.empty }}</p>
+                } @else {
+                  @for (group of music.byGenre(); track group.genre) {
+                    <div class="decade" rotwReveal>
+                      <h2 class="decade__label">{{ group.genre }}</h2>
+
+                      <ul class="film-list">
+                        @for (release of group.releases; track release.id) {
+                          <li class="film-row film-row--music">
+                            <a
+                              class="film-row__title"
+                              [href]="release.url"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              >{{ release.title }}</a
+                            >
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  }
+                }
+              }
+              @case ('literature') {
+                @if (books.isLoading()) {
+                  <p class="state">{{ t().coordinates.loading }}</p>
+                } @else if (books.hasError()) {
+                  <p class="state" role="alert">{{ t().coordinates.error }}</p>
+                } @else if (books.byShelf().length === 0) {
+                  <p class="state">{{ t().coordinates.empty }}</p>
+                } @else {
+                  @for (group of books.byShelf(); track group.shelf) {
+                    <div class="decade" rotwReveal>
+                      <h2 class="decade__label">{{ shelfLabel(group.shelf) }}</h2>
+
+                      <ul class="film-list">
+                        @for (book of group.books; track book.id) {
+                          <li class="book-row">
+                            <span class="book-row__title">{{ book.title }}</span>
+                            <span class="book-row__author">{{ book.author }}</span>
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  }
                 }
               }
             }
-            @case ('music') {
-              @if (music.isLoading()) {
-                <p class="state">{{ t().coordinates.loading }}</p>
-              } @else if (music.hasError()) {
-                <p class="state" role="alert">{{ t().coordinates.error }}</p>
-              } @else if (music.byGenre().length === 0) {
-                <p class="state">{{ t().coordinates.empty }}</p>
-              } @else {
-                @for (group of music.byGenre(); track group.genre) {
-                  <div class="decade" rotwReveal>
-                    <h2 class="decade__label">{{ group.genre }}</h2>
-
-                    <ul class="film-list">
-                      @for (release of group.releases; track release.id) {
-                        <li class="film-row film-row--music">
-                          <a class="film-row__title" [href]="release.url" target="_blank" rel="noopener noreferrer">{{ release.title }}</a>
-                        </li>
-                      }
-                    </ul>
-                  </div>
-                }
-              }
-            }
-            @case ('literature') {
-              @if (books.isLoading()) {
-                <p class="state">{{ t().coordinates.loading }}</p>
-              } @else if (books.hasError()) {
-                <p class="state" role="alert">{{ t().coordinates.error }}</p>
-              } @else if (books.byShelf().length === 0) {
-                <p class="state">{{ t().coordinates.empty }}</p>
-              } @else {
-                @for (group of books.byShelf(); track group.shelf) {
-                  <div class="decade" rotwReveal>
-                    <h2 class="decade__label">{{ shelfLabel(group.shelf) }}</h2>
-
-                    <ul class="film-list">
-                      @for (book of group.books; track book.id) {
-                        <li class="book-row">
-                          <span class="book-row__title">{{ book.title }}</span>
-                          <span class="book-row__author">{{ book.author }}</span>
-                        </li>
-                      }
-                    </ul>
-                  </div>
-                }
-              }
-            }
-          }
+          </div>
         </div>
       </div>
     </section>
@@ -141,17 +184,24 @@ type Category = 'cinema' | 'music' | 'literature';
       text-transform: uppercase;
       color: var(--c-mute);
       cursor: pointer;
-      transition: color 300ms var(--ease), border-color 300ms var(--ease);
+      transition:
+        color 300ms var(--ease),
+        border-color 300ms var(--ease);
     }
 
-    .tab:hover { color: var(--c-ink); }
+    .tab:hover {
+      color: var(--c-ink);
+    }
 
     .tab.is-active {
       color: var(--c-ink);
       border-bottom-color: var(--c-ink);
     }
 
-    .state { color: var(--c-mute); padding-block: var(--space-l); }
+    .state {
+      color: var(--c-mute);
+      padding-block: var(--space-l);
+    }
 
     .decade {
       padding-block: var(--space-m);
@@ -196,7 +246,9 @@ type Category = 'cinema' | 'music' | 'literature';
       color: var(--c-ink);
       transition: opacity var(--dur) var(--ease);
 
-      &:hover { opacity: 0.6; }
+      &:hover {
+        opacity: 0.6;
+      }
     }
 
     .film-row--music {
@@ -227,8 +279,12 @@ type Category = 'cinema' | 'music' | 'literature';
     }
 
     @media (max-width: 32rem) {
-      .film-row { grid-template-columns: 2.75rem 1fr; }
-      .tabs { gap: var(--space-m); }
+      .film-row {
+        grid-template-columns: 2.75rem 1fr;
+      }
+      .tabs {
+        gap: var(--space-m);
+      }
     }
   `,
 })
@@ -258,6 +314,15 @@ export class CoordinatesComponent {
       });
     });
   }
+
+  protected readonly tabs = computed<readonly { id: Category; label: string }[]>(() => {
+    const c = this.t().coordinates;
+    return [
+      { id: 'cinema', label: c.filmsHeading },
+      { id: 'music', label: c.musicHeading },
+      { id: 'literature', label: c.literatureHeading },
+    ];
+  });
 
   protected setCategory(value: Category): void {
     this.category.set(value);

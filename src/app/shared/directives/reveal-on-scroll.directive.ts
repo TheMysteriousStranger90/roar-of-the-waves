@@ -1,10 +1,4 @@
-import {
-  DestroyRef,
-  Directive,
-  ElementRef,
-  afterNextRender,
-  inject,
-} from '@angular/core';
+import { DestroyRef, Directive, ElementRef, afterNextRender, inject } from '@angular/core';
 
 @Directive({
   selector: '[rotwReveal]',
@@ -35,7 +29,7 @@ export class RevealOnScrollDirective {
         {
           threshold: 0.05,
 
-          rootMargin: '0px 0px 0px 0px'
+          rootMargin: '0px 0px 0px 0px',
         },
       );
 

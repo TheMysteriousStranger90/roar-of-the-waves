@@ -1,5 +1,4 @@
-import { DOCUMENT } from '@angular/common';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, DOCUMENT } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
 import { Lang } from '@core/i18n/translations';
@@ -57,12 +56,25 @@ export class SeoService {
     this.setAlternates(path);
   }
 
-  /** The 404 page: out of the index, no canonical, no language alternates. */
-  applyNotFound(title: string): void {
-    this.title.setTitle(`${title} — ${this.config.projectName}`);
+  /**
+   * The 404 page: out of the index, no canonical, no language alternates. Also replaces or drops
+   * every page-specific tag, so a client-side navigation to a missing URL does not keep the
+   * description, `og:url` or JSON-LD of the previous page.
+   */
+  applyNotFound(title: string, description: string): void {
+    const fullTitle = `${title} — ${this.config.projectName}`;
+
+    this.title.setTitle(fullTitle);
+    this.meta.updateTag({ name: 'description', content: description });
     this.meta.updateTag({ name: 'robots', content: 'noindex, follow' });
+    this.meta.updateTag({ property: 'og:title', content: fullTitle });
+    this.meta.updateTag({ property: 'og:description', content: description });
+    this.meta.updateTag({ name: 'twitter:title', content: fullTitle });
+    this.meta.updateTag({ name: 'twitter:description', content: description });
+    this.meta.removeTag("property='og:url'");
     this.removeLinks("link[rel='canonical']");
     this.removeLinks("link[rel='alternate'][hreflang]");
+    this.clearJsonLd();
   }
 
   setMusicGroupJsonLd(trackUrls: readonly string[]): void {

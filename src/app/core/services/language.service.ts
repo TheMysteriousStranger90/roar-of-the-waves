@@ -1,5 +1,5 @@
-import { DOCUMENT, PlatformLocation } from '@angular/common';
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { PlatformLocation } from '@angular/common';
+import { Injectable, computed, effect, inject, signal, DOCUMENT } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { Dictionary, Lang, translations } from '@core/i18n/translations';
@@ -38,11 +38,15 @@ export class LanguageService {
     return localizePath(path, this.lang());
   }
 
-  /** Header switch: opens the same page in the other language and remembers the choice. */
-  toggle(): void {
-    const next: Lang = this.lang() === 'en' ? 'ru' : 'en';
-    this.remember(next);
-    void this.router.navigateByUrl(localizePath(this.router.url, next));
+  /** The language the header switch leads to. */
+  readonly otherLang = computed<Lang>(() => (this.lang() === 'en' ? 'ru' : 'en'));
+
+  /**
+   * Header switch: the link itself opens the same page in the other language; this remembers
+   * the choice, so the bare root `/` opens in that language on the next visit.
+   */
+  rememberChoice(value: Lang): void {
+    this.remember(value);
   }
 
   /**
