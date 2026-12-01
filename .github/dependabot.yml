@@ -1,0 +1,37 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # Angular packages must move together; major versions go through `ng update` by hand.
+      angular:
+        patterns: ['@angular/*', '@angular-devkit/*', 'angular-eslint']
+        update-types: [minor, patch]
+      tooling:
+        patterns:
+          [
+            'eslint',
+            '@eslint/*',
+            'typescript-eslint',
+            'prettier',
+            'vitest',
+            'vite',
+            '@playwright/test',
+            '@axe-core/*',
+          ]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: '@angular/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@angular-devkit/*'
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly

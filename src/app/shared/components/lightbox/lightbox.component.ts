@@ -34,6 +34,11 @@ const SWIPE_THRESHOLD_PX = 50;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <!--
+      A modal <dialog> keeps focus inside itself; the click handler only adds "click the backdrop to
+      close" for pointer users, keyboard users close it with Esc.
+    -->
+    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
     <dialog
       #dialog
       class="lb"

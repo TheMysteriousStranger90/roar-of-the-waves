@@ -1,16 +1,25 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, PlatformLocation } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   signal,
 } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
 
+import { localizePath } from '@core/i18n/localized-path';
 import { LanguageService } from '@core/services/language.service';
 
 type Theme = 'light' | 'dark';
+
+/** Shared with public/theme-init.js, which applies the saved theme before first paint. */
+const THEME_STORAGE_KEY = 'rotw-theme';
+/** Browser UI colour per theme: mirrors --c-paper in src/styles/_tokens.scss and public/theme-init.js. */
+const THEME_COLOR: Record<Theme, string> = { dark: '#0a0a0a', light: '#f4f3f1' };
 
 @Component({
   selector: 'rotw-site-header',
@@ -22,7 +31,7 @@ type Theme = 'light' | 'dark';
       <div class="shell header__inner">
         <a class="header__brand display" [routerLink]="lang.link('/')">Roar of the Waves</a>
 
-        <nav class="header__nav" aria-label="Primary">
+        <nav class="header__nav" [attr.aria-label]="t().header.navLabel">
           <a [routerLink]="lang.link('/')" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">{{ t().nav.home }}</a>
           <a [routerLink]="lang.link('/music')" routerLinkActive="is-active">{{ t().nav.music }}</a>
           <a [routerLink]="lang.link('/about')" routerLinkActive="is-active">{{ t().nav.about }}</a>
@@ -30,20 +39,21 @@ type Theme = 'light' | 'dark';
         </nav>
 
         <div class="header__controls">
-          <button
-            type="button"
+          <!-- A real link, so crawlers and "open in new tab" reach the other language version too. -->
+          <a
             class="header__pill"
+            [routerLink]="otherLangPath()"
+            [attr.hreflang]="lang.otherLang()"
             [attr.aria-label]="t().header.langToggleAriaLabel"
-            (click)="lang.toggle()"
+            (click)="lang.rememberChoice(lang.otherLang())"
           >
-            {{ lang.lang() === 'en' ? 'RU' : 'EN' }}
-          </button>
+            {{ lang.otherLang() === 'ru' ? 'RU' : 'EN' }}
+          </a>
 
           <button
             type="button"
             class="header__pill"
-            [attr.aria-pressed]="theme() === 'dark'"
-            [attr.aria-label]="t().header.themeToggleAriaLabel"
+            [attr.aria-label]="theme() === 'dark' ? t().header.themeLightAriaLabel : t().header.themeDarkAriaLabel"
             (click)="toggleTheme()"
           >
             {{ theme() === 'dark' ? t().header.themeLight : t().header.themeDark }}
@@ -100,6 +110,8 @@ type Theme = 'light' | 'dark';
     }
 
     .header__pill {
+      display: inline-block;
+      line-height: inherit;
       font-size: var(--step--1);
       letter-spacing: 0.22em;
       text-transform: uppercase;
@@ -127,32 +139,58 @@ type Theme = 'light' | 'dark';
 })
 export class SiteHeaderComponent {
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
 
   protected readonly lang = inject(LanguageService);
   protected readonly t = this.lang.dict;
 
   protected readonly theme = signal<Theme>(this.readInitialTheme());
 
+  /**
+   * Path of the current page, without query or fragment. Starts from the browser/request path
+   * (the router's URL is still `/` until the initial navigation ends), so the prerendered link and
+   * the first client render already point to the right page.
+   */
+  private readonly currentPath = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+      startWith(inject(PlatformLocation).pathname),
+      map((url) => url.split(/[?#]/)[0] || '/'),
+    ),
+    { requireSync: true },
+  );
+
+  /** The current page in the other language. */
+  protected readonly otherLangPath = computed(() =>
+    localizePath(this.currentPath(), this.lang.otherLang()),
+  );
+
   constructor() {
     effect(() => {
       const value = this.theme();
       this.document.documentElement.setAttribute('data-theme', value);
-      try {
-        this.document.defaultView?.localStorage.setItem('rotw-theme', value);
-      } catch {
-        /* storage unavailable — non-critical */
-      }
+      this.document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', THEME_COLOR[value]);
     });
   }
 
+  /** Only an explicit choice is stored; until then every visit starts with the default theme. */
   protected toggleTheme(): void {
-    this.theme.update((current) => (current === 'dark' ? 'light' : 'dark'));
+    const next: Theme = this.theme() === 'dark' ? 'light' : 'dark';
+    this.theme.set(next);
+    try {
+      this.document.defaultView?.localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      /* storage unavailable — non-critical */
+    }
   }
 
   private readInitialTheme(): Theme {
     const view = this.document.defaultView;
     try {
-      const stored = view?.localStorage.getItem('rotw-theme');
+      const stored = view?.localStorage.getItem(THEME_STORAGE_KEY);
       if (stored === 'dark' || stored === 'light') return stored;
     } catch {
       /* ignore */

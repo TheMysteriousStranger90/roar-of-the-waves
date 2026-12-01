@@ -29,19 +29,15 @@
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="apple-touch-icon-180.png" />
-  <!-- Fonts are self-hosted (see src/styles/_fonts.scss). Preload only what the first screen uses. -->
+  <link rel="manifest" href="/site.webmanifest" />
+  <!--
+    Fonts are self-hosted (see src/styles/_fonts.scss). Preload only what the first screen uses.
+    scripts/postbuild.mjs swaps these for the Cyrillic files on /ru pages and adds the hero image
+    preload (LCP) to the home pages only, since this template is shared by every page.
+  -->
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-garamond-latin-300-normal.woff2" />
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-garamond-latin-400-normal.woff2" />
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/inter-latin-400-normal.woff2" />
-  <!-- LCP image of the home page: discoverable from the HTML instead of after Angular boots -->
-  <link
-    rel="preload"
-    as="image"
-    type="image/avif"
-    fetchpriority="high"
-    imagesrcset="/assets/images/hero/hero-640.avif 640w, /assets/images/hero/hero-1024.avif 1024w, /assets/images/hero/hero-1440.avif 1440w, /assets/images/hero/hero-2000.avif 2000w"
-    imagesizes="100vw"
-  />
 </head>
 <body>
 <rotw-root></rotw-root>

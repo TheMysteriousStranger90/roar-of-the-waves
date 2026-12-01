@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -63,6 +64,11 @@ const ENDPOINT = '/api/contact';
         <form class="form" rotwReveal novalidate (submit)="submit($event)">
           <h2 class="visually-hidden">{{ t().contact.form.heading }}</h2>
 
+          <!--
+            Disabled in the prerendered HTML until the app has hydrated: before that, typed text
+            would be wiped by the first render and "Send" would do a plain GET form submission.
+          -->
+          <fieldset class="form__fields" [disabled]="!hydrated()">
           <div class="form__row">
             <div class="field">
               <label class="field__label" for="contact-name">{{ t().contact.form.name }}</label>
@@ -160,6 +166,7 @@ const ENDPOINT = '/api/contact';
               {{ state() === 'sending' ? t().contact.form.sending : t().contact.form.send }}
             </button>
           </div>
+          </fieldset>
 
           @switch (state()) {
             @case ('success') {
@@ -262,6 +269,15 @@ const ENDPOINT = '/api/contact';
     .form {
       display: grid;
       gap: 1.1rem;
+    }
+
+    .form__fields {
+      display: grid;
+      gap: 1.1rem;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
     }
 
     .form__row {
@@ -395,6 +411,8 @@ export class ContactComponent {
 
   protected readonly website = signal(''); // honeypot
 
+  /** False in the prerendered HTML; true once the app runs in the browser. */
+  protected readonly hydrated = signal(false);
   protected readonly copied = signal(false);
   protected readonly state = signal<SendState>('idle');
   private readonly touched = signal<ReadonlySet<Field>>(new Set());
@@ -424,6 +442,7 @@ export class ContactComponent {
       });
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer));
+    afterNextRender(() => this.hydrated.set(true));
   }
 
   protected read(event: Event): string {

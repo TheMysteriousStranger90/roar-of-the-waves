@@ -8,6 +8,11 @@
 # Angular cache
 .angular/cache
 
+# Test output
+/coverage
+/playwright-report
+/test-results
+
 # IDE
 .vscode/*
 .idea/

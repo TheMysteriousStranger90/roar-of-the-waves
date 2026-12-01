@@ -4,6 +4,9 @@
  * Validates the message and forwards it to the project mailbox through the Resend REST API.
  * The visitor's address goes into `Reply-To`, so answering the email replies to the visitor.
  *
+ * Besides the GET/POST handlers, the pure helpers are exported for the unit tests in tests/api/;
+ * the Vercel runtime only uses the HTTP method exports.
+ *
  * Environment variables (Vercel → Project → Settings → Environment Variables):
  *   RESEND_API_KEY      required. API key from https://resend.com/api-keys
  *   CONTACT_TO_EMAIL    optional. Where messages are delivered. Default: roar_of_the_waves@outlook.com
@@ -15,18 +18,18 @@ const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 const DEFAULT_TO = 'roar_of_the_waves@outlook.com';
 const DEFAULT_FROM = 'Roar of the Waves <onboarding@resend.dev>';
 
-const MAX_BODY_BYTES = 10_000;
-const LIMITS = { name: 80, email: 120, subject: 120, message: 1500 } as const;
+export const MAX_BODY_BYTES = 10_000;
+export const LIMITS = { name: 80, email: 120, subject: 120, message: 1500 } as const;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** Best-effort throttle: state is per function instance, so it slows bursts but is not a hard quota. */
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX = 5;
+export const RATE_WINDOW_MS = 10 * 60 * 1000;
+export const RATE_MAX = 5;
 const hits = new Map<string, number[]>();
 
 type ErrorCode = 'invalid' | 'rate_limited' | 'forbidden' | 'server';
 
-interface ContactPayload {
+export interface ContactPayload {
   readonly name: string;
   readonly email: string;
   readonly subject: string;
@@ -41,11 +44,11 @@ function json(status: number, body: { ok: true } | { ok: false; error: ErrorCode
   });
 }
 
-function clientIp(request: Request): string {
+export function clientIp(request: Request): string {
   return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
 }
 
-function isRateLimited(ip: string, now = Date.now()): boolean {
+export function isRateLimited(ip: string, now = Date.now()): boolean {
   const recent = (hits.get(ip) ?? []).filter((time) => now - time < RATE_WINDOW_MS);
   if (recent.length >= RATE_MAX) {
     hits.set(ip, recent);
@@ -63,7 +66,7 @@ function isRateLimited(ip: string, now = Date.now()): boolean {
 }
 
 /** The browser sends `Origin` on cross-site POSTs; only accept the site's own host. */
-function isSameOrigin(request: Request): boolean {
+export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get('origin');
   if (!origin) return true; // non-browser clients (curl); still validated and throttled below
   try {
@@ -73,11 +76,11 @@ function isSameOrigin(request: Request): boolean {
   }
 }
 
-function singleLine(value: string): string {
+export function singleLine(value: string): string {
   return value.replace(/[\r\n\u2028\u2029]+/g, ' ').trim();
 }
 
-function parse(raw: unknown): ContactPayload | null {
+export function parse(raw: unknown): ContactPayload | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const record = raw as Record<string, unknown>;
   const text = (key: string): string => (typeof record[key] === 'string' ? (record[key] as string) : '');
@@ -104,6 +107,18 @@ export async function POST(request: Request): Promise<Response> {
 
   if (isRateLimited(clientIp(request))) {
     return json(429, { ok: false, error: 'rate_limited' }, { 'Retry-After': String(RATE_WINDOW_MS / 1000) });
+  }
+
+  const contentType = request.headers.get('content-type') ?? '';
+  if (!/^application\/json\b/i.test(contentType)) {
+    return json(415, { ok: false, error: 'invalid' });
+  }
+
+  // Reject an oversized body from its declared length, before reading it. The real length is
+  // still checked below, because the header can be missing (chunked) or lie.
+  const declaredLength = Number(request.headers.get('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+    return json(413, { ok: false, error: 'invalid' });
   }
 
   let raw: unknown;

@@ -40,7 +40,7 @@ import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.dir
           src="assets/images/aniva-lighthouse.jpg"
           width="2000"
           height="1125"
-          alt="A storm-worn lighthouse standing alone on rocks in the open sea"
+          [alt]="t().home.heroAlt"
           loading="eager"
           fetchpriority="high"
           decoding="async"

@@ -24,7 +24,7 @@ import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.dir
 
       <rotw-soundcloud-player
         [trackUrl]="track().url"
-        [trackTitle]="mainTitle()"
+        [frameTitle]="t().trackCard.playerTitle.replace('{title}', mainTitle())"
       />
 
       <a class="card__link" [href]="track().url" target="_blank" rel="noopener noreferrer">

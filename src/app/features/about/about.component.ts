@@ -57,7 +57,7 @@ import {RevealOnScrollDirective} from '@shared/directives/reveal-on-scroll.direc
                   </svg>
                 </button>
 
-                <span class="portrait__counter">
+                <span class="portrait__counter" aria-live="polite">
       {{ activeIndex() + 1 }} / {{ photos.length }}
     </span>
 

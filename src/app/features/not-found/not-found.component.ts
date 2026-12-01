@@ -44,6 +44,9 @@ export class NotFoundComponent {
   private readonly seo = inject(SeoService);
 
   constructor() {
-    effect(() => this.seo.applyNotFound(this.t().notFound.title));
+    effect(() => {
+      const { title, text } = this.t().notFound;
+      this.seo.applyNotFound(title, text);
+    });
   }
 }

@@ -18,7 +18,16 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
-      withViewTransitions(),
+      withViewTransitions({
+        // A transition interrupted by the next navigation (fast clicks) rejects its promises with
+        // an InvalidStateError; Angular 19 leaves them unhandled, so they reach the console.
+        onViewTransitionCreated: ({ transition }) => {
+          const ignore = (): void => undefined;
+          transition.ready.catch(ignore);
+          transition.finished.catch(ignore);
+          transition.updateCallbackDone.catch(ignore);
+        },
+      }),
       withInMemoryScrolling({
         scrollPositionRestoration: 'enabled',
         anchorScrolling: 'enabled',

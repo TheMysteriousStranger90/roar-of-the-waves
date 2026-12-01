@@ -1,0 +1,13 @@
+{
+  "name": "Roar of the Waves",
+  "short_name": "Roar of the Waves",
+  "description": "Dark piano and cinematic soundscapes — a one-man neoclassical project.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

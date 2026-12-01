@@ -12,7 +12,7 @@ import { TracksService } from '@core/services/tracks.service';
   imports: [RouterOutlet, SiteHeaderComponent, SiteFooterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">{{ language.dict().header.skipLink }}</a>
     <rotw-site-header />
     <main id="main" tabindex="-1">
       <router-outlet />
@@ -25,7 +25,7 @@ import { TracksService } from '@core/services/tracks.service';
 })
 export class AppComponent {
   private readonly tracks = inject(TracksService);
-  private readonly language = inject(LanguageService);
+  protected readonly language = inject(LanguageService);
 
   constructor() {
     this.tracks.load();

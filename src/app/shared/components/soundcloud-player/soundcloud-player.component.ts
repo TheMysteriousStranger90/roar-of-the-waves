@@ -20,10 +20,9 @@ const SOUNDCLOUD_TRACK_PREFIX = 'https://soundcloud.com/';
       <iframe
         class="player"
         [src]="url | safeResourceUrl"
-        [title]="'SoundCloud player: ' + trackTitle()"
+        [title]="frameTitle()"
         height="140"
         loading="lazy"
-        frameborder="0"
         allow="autoplay; encrypted-media"
         scrolling="no"
       ></iframe>
@@ -41,8 +40,8 @@ const SOUNDCLOUD_TRACK_PREFIX = 'https://soundcloud.com/';
 })
 export class SoundcloudPlayerComponent {
   readonly trackUrl = input.required<string>();
-  readonly trackTitle = input<string>('');
-  readonly compact = input<boolean>(false);
+  /** Accessible name of the iframe (already localized by the caller). */
+  readonly frameTitle = input.required<string>();
 
   protected readonly embedUrl = computed<string | null>(() => {
     const source = this.trackUrl();

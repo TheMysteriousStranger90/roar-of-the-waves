@@ -29,8 +29,13 @@ export interface Dictionary {
   readonly header: {
     readonly themeLight: string;
     readonly themeDark: string;
-    readonly themeToggleAriaLabel: string;
+    /** Accessible names of the theme button; each contains the visible label. */
+    readonly themeLightAriaLabel: string;
+    readonly themeDarkAriaLabel: string;
+    /** Accessible name of the language link; contains its visible label ("RU" / "EN"). */
     readonly langToggleAriaLabel: string;
+    readonly navLabel: string;
+    readonly skipLink: string;
   };
   readonly home: {
     readonly eyebrow: string;
@@ -41,6 +46,7 @@ export interface Dictionary {
     readonly error: string;
     readonly empty: string;
     readonly readStory: string;
+    readonly heroAlt: string;
   };
   readonly music: {
     readonly eyebrow: string;
@@ -159,6 +165,8 @@ export interface Dictionary {
   };
   readonly trackCard: {
     readonly listenOn: string;
+    /** Title of the SoundCloud iframe; `{title}` is replaced with the track title. */
+    readonly playerTitle: string;
   };
   readonly footer: {
     readonly tagline: string;
@@ -192,8 +200,11 @@ export const translations: Record<Lang, Dictionary> = {
     header: {
       themeLight: 'Light',
       themeDark: 'Dark',
-      themeToggleAriaLabel: 'Switch theme',
-      langToggleAriaLabel: 'Switch language',
+      themeLightAriaLabel: 'Light theme',
+      themeDarkAriaLabel: 'Dark theme',
+      langToggleAriaLabel: 'RU — Russian version',
+      navLabel: 'Main',
+      skipLink: 'Skip to content',
     },
     home: {
       eyebrow: 'One-man musical project',
@@ -204,6 +215,7 @@ export const translations: Record<Lang, Dictionary> = {
       error: 'The catalogue could not be loaded right now.',
       empty: 'No tracks published yet.',
       readStory: 'Read the story',
+      heroAlt: 'A storm-worn lighthouse standing alone on rocks in the open sea',
     },
     music: {
       eyebrow: 'Discography',
@@ -347,6 +359,7 @@ export const translations: Record<Lang, Dictionary> = {
     },
     trackCard: {
       listenOn: 'Listen on SoundCloud ↗',
+      playerTitle: 'SoundCloud player: {title}',
     },
     footer: {
       tagline: 'Dark piano and cinematic soundscapes',
@@ -402,8 +415,11 @@ export const translations: Record<Lang, Dictionary> = {
     header: {
       themeLight: 'Светлая',
       themeDark: 'Тёмная',
-      themeToggleAriaLabel: 'Сменить тему',
-      langToggleAriaLabel: 'Сменить язык',
+      themeLightAriaLabel: 'Светлая тема',
+      themeDarkAriaLabel: 'Тёмная тема',
+      langToggleAriaLabel: 'EN — английская версия',
+      navLabel: 'Основное меню',
+      skipLink: 'Перейти к содержимому',
     },
     home: {
       eyebrow: 'Сольный музыкальный проект',
@@ -414,6 +430,7 @@ export const translations: Record<Lang, Dictionary> = {
       error: 'Не удалось загрузить каталог прямо сейчас.',
       empty: 'Треки пока не опубликованы.',
       readStory: 'Читать историю',
+      heroAlt: 'Одинокий, потрёпанный штормами маяк на скалах посреди открытого моря',
     },
     music: {
       eyebrow: 'Дискография',
@@ -534,7 +551,7 @@ export const translations: Record<Lang, Dictionary> = {
       emailLabel: 'Почта',
       copy: 'Копировать',
       copied: 'Скопировано',
-      copyAriaLabel: 'Скопировать адрес почты',
+      copyAriaLabel: 'Копировать адрес почты',
       externalHint: 'откроется в новой вкладке',
       form: {
         heading: 'Написать сообщение',
@@ -557,6 +574,7 @@ export const translations: Record<Lang, Dictionary> = {
     },
     trackCard: {
       listenOn: 'Слушать на SoundCloud ↗',
+      playerTitle: 'Плеер SoundCloud: {title}',
     },
     footer: {
       tagline: 'Тёмное фортепиано и кинематографичные саундскейпы',

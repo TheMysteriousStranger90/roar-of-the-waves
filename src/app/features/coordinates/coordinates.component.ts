@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 
 import { BooksService } from '@core/services/books.service';
 import { FilmsService } from '@core/services/films.service';
@@ -23,12 +23,28 @@ type Category = 'cinema' | 'music' | 'literature';
         <p class="note prose">{{ t().coordinates.note }}</p>
 
         <div class="coordinates-body">
-          <div class="tabs" role="tablist">
-            <button type="button" class="tab" role="tab" [class.is-active]="category() === 'cinema'" [attr.aria-selected]="category() === 'cinema'" (click)="setCategory('cinema')">{{ t().coordinates.filmsHeading }}</button>
-            <button type="button" class="tab" role="tab" [class.is-active]="category() === 'music'" [attr.aria-selected]="category() === 'music'" (click)="setCategory('music')">{{ t().coordinates.musicHeading }}</button>
-            <button type="button" class="tab" role="tab" [class.is-active]="category() === 'literature'" [attr.aria-selected]="category() === 'literature'" (click)="setCategory('literature')">{{ t().coordinates.literatureHeading }}</button>
+          <div class="tabs" role="tablist" [attr.aria-label]="t().coordinates.title">
+            @for (tab of tabs(); track tab.id) {
+              <button
+                type="button"
+                class="tab"
+                role="tab"
+                [id]="'tab-' + tab.id"
+                [class.is-active]="category() === tab.id"
+                [attr.aria-selected]="category() === tab.id"
+                [attr.aria-controls]="'panel-' + tab.id"
+                [attr.tabindex]="category() === tab.id ? 0 : -1"
+                (click)="setCategory(tab.id)"
+                (keydown)="onTabKeydown($event)"
+              >{{ tab.label }}</button>
+            }
           </div>
 
+          <div
+            role="tabpanel"
+            [id]="'panel-' + category()"
+            [attr.aria-labelledby]="'tab-' + category()"
+          >
           @switch (category()) {
             @case ('cinema') {
               @if (films.isLoading()) {
@@ -102,6 +118,7 @@ type Category = 'cinema' | 'music' | 'literature';
               }
             }
           }
+          </div>
         </div>
       </div>
     </section>
@@ -259,8 +276,40 @@ export class CoordinatesComponent {
     });
   }
 
+  protected readonly tabs = computed<readonly { id: Category; label: string }[]>(() => {
+    const c = this.t().coordinates;
+    return [
+      { id: 'cinema', label: c.filmsHeading },
+      { id: 'music', label: c.musicHeading },
+      { id: 'literature', label: c.literatureHeading },
+    ];
+  });
+
   protected setCategory(value: Category): void {
     this.category.set(value);
+  }
+
+  /** Left/Right/Home/End move between tabs, as in the WAI-ARIA tabs pattern. */
+  protected onTabKeydown(event: KeyboardEvent): void {
+    const tabs = this.tabs();
+    const current = tabs.findIndex((tab) => tab.id === this.category());
+    let next = current;
+
+    switch (event.key) {
+      case 'ArrowRight': next = (current + 1) % tabs.length; break;
+      case 'ArrowLeft': next = (current - 1 + tabs.length) % tabs.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = tabs.length - 1; break;
+      default: return;
+    }
+
+    event.preventDefault();
+    const target = tabs[next];
+    if (!target) return;
+    this.category.set(target.id);
+    (event.currentTarget as HTMLElement).parentElement
+      ?.querySelector<HTMLElement>(`#tab-${target.id}`)
+      ?.focus();
   }
 
   protected decadeLabel(decade: number): string {
