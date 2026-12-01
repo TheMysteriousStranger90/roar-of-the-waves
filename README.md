@@ -18,7 +18,7 @@ Official website for the one-man musical project **Roar of the Waves** — dark 
 
 ## Getting started
 
-Requires Node.js 22.22.3+, 24.15+ or 26+ (as Angular 22 does). Install dependencies and start the dev server:
+Requires Node.js 22 (22.22.3+), 24 (24.15+) or 26, as Angular 22 does. Install dependencies and start the dev server:
 
 ```bash
 npm install
