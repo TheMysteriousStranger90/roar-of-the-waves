@@ -1,6 +1,6 @@
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
-import { provideClientHydration } from '@angular/platform-browser';
+import { provideClientHydration, withNoIncrementalHydration } from '@angular/platform-browser';
 import {
   provideRouter,
   withComponentInputBinding,
@@ -13,27 +13,19 @@ import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideZoneChangeDetection({ eventCoalescing: true }),
+    // No zone.js: state lives in signals, which tell Angular what to re-render.
+    provideZonelessChangeDetection(),
     provideHttpClient(withFetch()),
     provideRouter(
       routes,
       withComponentInputBinding(),
-      withViewTransitions({
-        // A transition interrupted by the next navigation (fast clicks) rejects its promises with
-        // an InvalidStateError; Angular 19 leaves them unhandled, so they reach the console.
-        onViewTransitionCreated: ({ transition }) => {
-          const ignore = (): void => undefined;
-          transition.ready.catch(ignore);
-          transition.finished.catch(ignore);
-          transition.updateCallbackDone.catch(ignore);
-        },
-      }),
+      withViewTransitions(),
       withInMemoryScrolling({
         scrollPositionRestoration: 'enabled',
         anchorScrolling: 'enabled',
       }),
     ),
-    provideClientHydration(),
+    provideClientHydration(withNoIncrementalHydration()),
     { provide: APP_CONFIG, useValue: defaultAppConfig },
   ],
 };

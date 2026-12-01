@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -9,6 +8,7 @@ import {
   effect,
   inject,
   signal,
+  DOCUMENT,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 

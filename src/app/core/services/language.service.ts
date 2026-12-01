@@ -1,5 +1,5 @@
-import { DOCUMENT, PlatformLocation } from '@angular/common';
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { PlatformLocation } from '@angular/common';
+import { Injectable, computed, effect, inject, signal, DOCUMENT } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { Dictionary, Lang, translations } from '@core/i18n/translations';

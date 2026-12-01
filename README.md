@@ -4,8 +4,8 @@ Official website for the one-man musical project **Roar of the Waves** — dark 
 
 ## Stack
 
-- Angular 19 (standalone components, no NgModules)
-- Signals for state, `ChangeDetectionStrategy.OnPush`
+- Angular 22 (standalone components, no NgModules), built with `@angular/build`
+- Signals for state, `ChangeDetectionStrategy.OnPush`, zoneless change detection (no zone.js)
 - TypeScript strict + `strictTemplates`, `noUncheckedIndexedAccess`
 - Lazy-loaded routes
 - Static prerendering (`@angular/ssr`, `outputMode: "static"`) with client hydration
@@ -18,7 +18,7 @@ Official website for the one-man musical project **Roar of the Waves** — dark 
 
 ## Getting started
 
-Requires Node.js 22 or later. Install dependencies and start the dev server:
+Requires Node.js 22.22.3+, 24.15+ or 26+ (as Angular 22 does). Install dependencies and start the dev server:
 
 ```bash
 npm install
