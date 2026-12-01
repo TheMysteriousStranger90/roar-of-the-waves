@@ -39,6 +39,20 @@ export const SITEMAP_PAGES: readonly SitemapPage[] = [
  * are answered locally so the tests do not depend on the network.
  */
 export const test = base.extend<{ pageErrors: string[] }>({
+  /**
+   * `page.goto` also waits for hydration to finish: Angular drops the `ngh` attributes of the
+   * prerendered HTML as it hydrates, and until then clicks and keys do nothing.
+   */
+  page: async ({ page }, use) => {
+    const goto = page.goto.bind(page);
+    page.goto = async (url, options) => {
+      const response = await goto(url, options);
+      await page.waitForFunction(() => document.querySelector('[ngh]') === null);
+      return response;
+    };
+    await use(page);
+  },
+
   pageErrors: [
     async ({ page }, use) => {
       const errors: string[] = [];

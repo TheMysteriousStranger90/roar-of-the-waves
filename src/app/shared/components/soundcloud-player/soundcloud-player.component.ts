@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { SafeResourceUrlPipe } from '@shared/pipes/safe-resource-url.pipe';
 
@@ -29,7 +24,9 @@ const SOUNDCLOUD_TRACK_PREFIX = 'https://soundcloud.com/';
     }
   `,
   styles: `
-    :host { display: block; }
+    :host {
+      display: block;
+    }
 
     .player {
       width: 100%;

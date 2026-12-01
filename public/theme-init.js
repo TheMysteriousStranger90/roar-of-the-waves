@@ -1,5 +1,5 @@
 // Runs before first paint (see src/index.html). Keep it tiny and dependency-free.
-// The colours mirror --c-paper in src/styles/_tokens.scss.
+// Storage key and colours must match ThemeService (src/app/core/services/theme.service.ts).
 try {
   var theme = localStorage.getItem('rotw-theme');
   if (theme === 'light' || theme === 'dark') {

@@ -13,9 +13,17 @@ export interface CheckedTrack {
 
 export const CHECKED_TRACKS: readonly CheckedTrack[] = [
   { slug: 'the-fatalists-path', titleEn: 'The Fatalist’s Path', titleRu: 'Путь фаталиста' },
-  { slug: 'dancing-on-the-embankment', titleEn: 'Dancing on the Embankment', titleRu: 'Танцы на набережной' },
+  {
+    slug: 'dancing-on-the-embankment',
+    titleEn: 'Dancing on the Embankment',
+    titleRu: 'Танцы на набережной',
+  },
   { slug: 'eternity', titleEn: 'Eternity', titleRu: 'Вечность' },
-  { slug: 'the-lighthouse-by-the-sea', titleEn: 'The Lighthouse by the Sea', titleRu: 'Маяк у моря' },
+  {
+    slug: 'the-lighthouse-by-the-sea',
+    titleEn: 'The Lighthouse by the Sea',
+    titleRu: 'Маяк у моря',
+  },
   { slug: 'senza-parole', titleEn: 'Senza parole', titleRu: 'Без слов' },
 ];
 

@@ -19,7 +19,7 @@ import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.dir
           type="image/avif"
           sizes="100vw"
           srcset="
-            assets/images/hero/hero-640.avif 640w,
+            assets/images/hero/hero-640.avif   640w,
             assets/images/hero/hero-1024.avif 1024w,
             assets/images/hero/hero-1440.avif 1440w,
             assets/images/hero/hero-2000.avif 2000w
@@ -29,7 +29,7 @@ import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.dir
           type="image/webp"
           sizes="100vw"
           srcset="
-            assets/images/hero/hero-640.webp 640w,
+            assets/images/hero/hero-640.webp   640w,
             assets/images/hero/hero-1024.webp 1024w,
             assets/images/hero/hero-1440.webp 1440w,
             assets/images/hero/hero-2000.webp 2000w
@@ -77,9 +77,7 @@ import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.dir
 
     <section class="section">
       <div class="shell">
-        <blockquote class="pull prose" rotwReveal>
-          "{{ t().shared.everyTrackStory }}"
-        </blockquote>
+        <blockquote class="pull prose" rotwReveal>"{{ t().shared.everyTrackStory }}"</blockquote>
         <a class="hero__cta" [routerLink]="lang.link('/about')">{{ t().home.readStory }}</a>
       </div>
     </section>
@@ -109,7 +107,12 @@ import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.dir
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(180deg, rgba(10, 10, 10, 0.35) 0%, rgba(10, 10, 10, 0.35) 45%, var(--c-paper) 96%),
+        linear-gradient(
+          180deg,
+          rgba(10, 10, 10, 0.35) 0%,
+          rgba(10, 10, 10, 0.35) 45%,
+          var(--c-paper) 96%
+        ),
         linear-gradient(90deg, rgba(10, 10, 10, 0.45), rgba(10, 10, 10, 0.1) 60%);
     }
 
@@ -117,7 +120,9 @@ import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.dir
       position: relative;
     }
 
-    .hero .eyebrow { color: rgba(244, 243, 241, 0.7); }
+    .hero .eyebrow {
+      color: rgba(244, 243, 241, 0.7);
+    }
 
     .hero__title {
       font-size: var(--step-3);
@@ -125,7 +130,9 @@ import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.dir
       text-transform: uppercase;
     }
 
-    .hero__lede { color: rgba(244, 243, 241, 0.8); }
+    .hero__lede {
+      color: rgba(244, 243, 241, 0.8);
+    }
 
     .hero__cta {
       display: inline-block;
@@ -135,16 +142,24 @@ import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.dir
       letter-spacing: 0.28em;
       text-transform: uppercase;
       border: 1px solid var(--c-ink);
-      transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+      transition:
+        background var(--dur) var(--ease),
+        color var(--dur) var(--ease);
 
-      &:hover { background: var(--c-ink); color: var(--c-paper); }
+      &:hover {
+        background: var(--c-ink);
+        color: var(--c-paper);
+      }
     }
 
     .hero .hero__cta {
       border-color: #f4f3f1;
       color: #f4f3f1;
 
-      &:hover { background: #f4f3f1; color: #0a0a0a; }
+      &:hover {
+        background: #f4f3f1;
+        color: #0a0a0a;
+      }
     }
 
     .pull {
@@ -154,7 +169,10 @@ import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.dir
       max-width: 34ch;
     }
 
-    .state { color: var(--c-mute); padding-block: var(--space-l); }
+    .state {
+      color: var(--c-mute);
+      padding-block: var(--space-l);
+    }
   `,
 })
 export class HomeComponent {
@@ -165,6 +183,8 @@ export class HomeComponent {
   protected readonly t = this.lang.dict;
 
   constructor() {
+    this.tracks.load();
+
     effect(() => {
       const dict = this.t();
       this.seo.apply({

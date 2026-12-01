@@ -52,8 +52,15 @@ const SWIPE_THRESHOLD_PX = 50;
         <div class="lb__bar">
           <span class="lb__count" aria-live="polite">{{ index() + 1 }} / {{ items().length }}</span>
           <div class="lb__actions">
-            <a class="lb__link" [href]="item.src" target="_blank" rel="noopener noreferrer">{{ labels().openOriginal }}</a>
-            <button type="button" class="lb__btn" [attr.aria-label]="labels().close" (click)="close()">
+            <a class="lb__link" [href]="item.src" target="_blank" rel="noopener noreferrer">{{
+              labels().openOriginal
+            }}</a>
+            <button
+              type="button"
+              class="lb__btn"
+              [attr.aria-label]="labels().close"
+              (click)="close()"
+            >
               <span aria-hidden="true">✕</span>
             </button>
           </div>
@@ -61,7 +68,12 @@ const SWIPE_THRESHOLD_PX = 50;
 
         <div class="lb__stage">
           @if (items().length > 1) {
-            <button type="button" class="lb__btn lb__btn--side" [attr.aria-label]="labels().previous" (click)="step(-1)">
+            <button
+              type="button"
+              class="lb__btn lb__btn--side"
+              [attr.aria-label]="labels().previous"
+              (click)="step(-1)"
+            >
               <span aria-hidden="true">←</span>
             </button>
           }
@@ -69,7 +81,12 @@ const SWIPE_THRESHOLD_PX = 50;
           <img class="lb__img" [src]="item.src" [alt]="item.alt" />
 
           @if (items().length > 1) {
-            <button type="button" class="lb__btn lb__btn--side" [attr.aria-label]="labels().next" (click)="step(1)">
+            <button
+              type="button"
+              class="lb__btn lb__btn--side"
+              [attr.aria-label]="labels().next"
+              (click)="step(1)"
+            >
               <span aria-hidden="true">→</span>
             </button>
           }
@@ -102,7 +119,9 @@ const SWIPE_THRESHOLD_PX = 50;
       grid-template-rows: auto minmax(0, 1fr) auto;
     }
 
-    .lb::backdrop { background: transparent; }
+    .lb::backdrop {
+      background: transparent;
+    }
 
     .lb__bar {
       display: flex;
@@ -117,7 +136,11 @@ const SWIPE_THRESHOLD_PX = 50;
       font-variant-numeric: tabular-nums;
     }
 
-    .lb__actions { display: flex; align-items: center; gap: 1.25rem; }
+    .lb__actions {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
 
     .lb__link {
       font-size: var(--step--1);
@@ -128,8 +151,12 @@ const SWIPE_THRESHOLD_PX = 50;
       transition: border-color 300ms var(--ease);
     }
 
-    .lb__link:hover { border-color: var(--lb-fg); }
-    .lb__link:focus-visible { outline-color: var(--lb-fg); }
+    .lb__link:hover {
+      border-color: var(--lb-fg);
+    }
+    .lb__link:focus-visible {
+      outline-color: var(--lb-fg);
+    }
 
     .lb__btn {
       display: grid;
@@ -140,11 +167,18 @@ const SWIPE_THRESHOLD_PX = 50;
       border-radius: 50%;
       color: inherit;
       font-size: 1.1rem;
-      transition: border-color 300ms var(--ease), background 300ms var(--ease);
+      transition:
+        border-color 300ms var(--ease),
+        background 300ms var(--ease);
     }
 
-    .lb__btn:hover { border-color: var(--lb-fg); background: var(--lb-hover); }
-    .lb__btn:focus-visible { outline-color: var(--lb-fg); }
+    .lb__btn:hover {
+      border-color: var(--lb-fg);
+      background: var(--lb-hover);
+    }
+    .lb__btn:focus-visible {
+      outline-color: var(--lb-fg);
+    }
 
     .lb__stage {
       display: flex;
@@ -155,7 +189,9 @@ const SWIPE_THRESHOLD_PX = 50;
       padding-inline: 1.25rem;
     }
 
-    .lb__btn--side { flex: none; }
+    .lb__btn--side {
+      flex: none;
+    }
 
     .lb__img {
       min-width: 0;
@@ -176,8 +212,14 @@ const SWIPE_THRESHOLD_PX = 50;
     }
 
     @media (max-width: 40rem) {
-      .lb__stage { gap: 0.5rem; padding-inline: 0.5rem; }
-      .lb__btn--side { width: 2.25rem; height: 2.25rem; }
+      .lb__stage {
+        gap: 0.5rem;
+        padding-inline: 0.5rem;
+      }
+      .lb__btn--side {
+        width: 2.25rem;
+        height: 2.25rem;
+      }
     }
   `,
 })

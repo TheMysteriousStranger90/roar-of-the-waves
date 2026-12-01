@@ -1,10 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 
 import { AiCheckTool } from '@core/i18n/translations';
 import { LanguageService } from '@core/services/language.service';
 import { SeoService } from '@core/services/seo.service';
 import { LightboxComponent, LightboxItem } from '@shared/components/lightbox/lightbox.component';
 import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.directive';
+import { TablistKeyboardDirective } from '@shared/directives/tablist-keyboard.directive';
 
 import {
   AI_CHECK_IMAGE_DIR,
@@ -36,7 +44,7 @@ interface ToolView {
 @Component({
   selector: 'rotw-ai-check',
   standalone: true,
-  imports: [LightboxComponent, RevealOnScrollDirective],
+  imports: [LightboxComponent, RevealOnScrollDirective, TablistKeyboardDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -49,7 +57,7 @@ interface ToolView {
         </div>
 
         <div class="body">
-          <div class="tabs" role="tablist" [attr.aria-label]="c().tabsLabel">
+          <div class="tabs" role="tablist" rotwTablistKeyboard [attr.aria-label]="c().tabsLabel">
             @for (tool of tools(); track tool.id) {
               <button
                 type="button"
@@ -61,8 +69,9 @@ interface ToolView {
                 [attr.aria-controls]="'panel-' + tool.id"
                 [attr.tabindex]="activeId() === tool.id ? 0 : -1"
                 (click)="select(tool.id)"
-                (keydown)="onTabKeydown($event)"
-              >{{ tool.tab }}</button>
+              >
+                {{ tool.tab }}
+              </button>
             }
           </div>
 
@@ -75,7 +84,9 @@ interface ToolView {
           >
             <header class="panel__head">
               <h2 class="panel__name display">{{ tool.copy.name }}</h2>
-              <a class="link" [href]="tool.url" target="_blank" rel="noopener noreferrer">{{ c().openTool }}</a>
+              <a class="link" [href]="tool.url" target="_blank" rel="noopener noreferrer">{{
+                c().openTool
+              }}</a>
             </header>
 
             <p class="verdict">
@@ -96,7 +107,10 @@ interface ToolView {
             <ul class="shots">
               @for (shot of tool.shots; track shot.src; let i = $index) {
                 <li>
-                  <figure class="shot" [class.shot--portrait]="shot.thumbSize.height > shot.thumbSize.width">
+                  <figure
+                    class="shot"
+                    [class.shot--portrait]="shot.thumbSize.height > shot.thumbSize.width"
+                  >
                     <button type="button" class="shot__open" (click)="viewer.open(i)">
                       <img
                         [src]="shot.thumb"
@@ -166,11 +180,18 @@ interface ToolView {
       letter-spacing: 0.22em;
       text-transform: uppercase;
       color: var(--c-mute);
-      transition: color 300ms var(--ease), border-color 300ms var(--ease);
+      transition:
+        color 300ms var(--ease),
+        border-color 300ms var(--ease);
     }
 
-    .tab:hover { color: var(--c-ink); }
-    .tab.is-active { color: var(--c-ink); border-bottom-color: var(--c-ink); }
+    .tab:hover {
+      color: var(--c-ink);
+    }
+    .tab.is-active {
+      color: var(--c-ink);
+      border-bottom-color: var(--c-ink);
+    }
 
     .panel__head {
       display: flex;
@@ -180,7 +201,11 @@ interface ToolView {
       gap: var(--space-s) var(--space-m);
     }
 
-    .panel__name { font-size: var(--step-2); font-weight: 300; line-height: 1.05; }
+    .panel__name {
+      font-size: var(--step-2);
+      font-weight: 300;
+      line-height: 1.05;
+    }
 
     .link {
       font-size: var(--step--1);
@@ -190,7 +215,9 @@ interface ToolView {
       padding-bottom: 0.25rem;
       transition: border-color var(--dur) var(--ease);
 
-      &:hover { border-color: var(--c-ink); }
+      &:hover {
+        border-color: var(--c-ink);
+      }
     }
 
     .verdict {
@@ -203,8 +230,15 @@ interface ToolView {
       border-block: 1px solid var(--c-line);
     }
 
-    .verdict__figure { font-size: var(--step-2); line-height: 1; }
-    .verdict__note { font-size: var(--step--1); letter-spacing: 0.08em; color: var(--c-mute); }
+    .verdict__figure {
+      font-size: var(--step-2);
+      line-height: 1;
+    }
+    .verdict__note {
+      font-size: var(--step--1);
+      letter-spacing: 0.08em;
+      color: var(--c-mute);
+    }
 
     .rows {
       display: grid;
@@ -246,8 +280,13 @@ interface ToolView {
       align-items: start;
     }
 
-    .shot { display: grid; gap: 0.5rem; }
-    .shot--portrait { max-width: 12rem; }
+    .shot {
+      display: grid;
+      gap: 0.5rem;
+    }
+    .shot--portrait {
+      max-width: 12rem;
+    }
 
     .shot__open {
       display: block;
@@ -263,7 +302,9 @@ interface ToolView {
       transition: opacity var(--dur) var(--ease);
     }
 
-    .shot__open:hover img { opacity: 0.8; }
+    .shot__open:hover img {
+      opacity: 0.8;
+    }
 
     figcaption {
       font-size: var(--step--1);
@@ -289,9 +330,16 @@ interface ToolView {
     }
 
     @media (max-width: 40rem) {
-      .rows { grid-template-columns: 1fr; gap: 0.25rem; }
-      dd { margin-bottom: var(--space-s); }
-      .tabs { gap: var(--space-m); }
+      .rows {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+      }
+      dd {
+        margin-bottom: var(--space-s);
+      }
+      .tabs {
+        gap: var(--space-m);
+      }
     }
   `,
 })
@@ -307,7 +355,12 @@ export class AiCheckComponent {
     const c = this.c();
     const ru = this.lang.lang() === 'ru';
     const titleOf = (track: CheckedTrack): string => (ru ? track.titleRu : track.titleEn);
-    const shot = (name: string, alt: string, caption: string, thumbSize: ThumbSize = THUMB_LANDSCAPE): Shot => ({
+    const shot = (
+      name: string,
+      alt: string,
+      caption: string,
+      thumbSize: ThumbSize = THUMB_LANDSCAPE,
+    ): Shot => ({
       src: `${AI_CHECK_IMAGE_DIR}/${name}.webp`,
       thumb: `${AI_CHECK_IMAGE_DIR}/${name}-thumb.webp`,
       thumbSize,
@@ -316,7 +369,11 @@ export class AiCheckComponent {
     });
     const perTrack = (prefix: string, altTemplate: string): readonly Shot[] =>
       CHECKED_TRACKS.map((track) =>
-        shot(`${prefix}-${track.slug}`, altTemplate.replace('{title}', titleOf(track)), titleOf(track)),
+        shot(
+          `${prefix}-${track.slug}`,
+          altTemplate.replace('{title}', titleOf(track)),
+          titleOf(track),
+        ),
       );
 
     return [
@@ -375,28 +432,5 @@ export class AiCheckComponent {
 
   protected select(id: ToolId): void {
     this.activeId.set(id);
-  }
-
-  /** Left/Right/Home/End move between tabs, as in the WAI-ARIA tabs pattern. */
-  protected onTabKeydown(event: KeyboardEvent): void {
-    const tools = this.tools();
-    const current = tools.findIndex((tool) => tool.id === this.activeId());
-    let next = current;
-
-    switch (event.key) {
-      case 'ArrowRight': next = (current + 1) % tools.length; break;
-      case 'ArrowLeft': next = (current - 1 + tools.length) % tools.length; break;
-      case 'Home': next = 0; break;
-      case 'End': next = tools.length - 1; break;
-      default: return;
-    }
-
-    event.preventDefault();
-    const target = tools[next];
-    if (!target) return;
-    this.activeId.set(target.id);
-    (event.currentTarget as HTMLElement).parentElement
-      ?.querySelector<HTMLElement>(`#tab-${target.id}`)
-      ?.focus();
   }
 }

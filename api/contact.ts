@@ -19,8 +19,9 @@ const DEFAULT_TO = 'roar_of_the_waves@outlook.com';
 const DEFAULT_FROM = 'Roar of the Waves <onboarding@resend.dev>';
 
 export const MAX_BODY_BYTES = 10_000;
+/** Same rules as the form: src/app/features/contact/contact-rules.ts (a unit test keeps them in sync). */
 export const LIMITS = { name: 80, email: 120, subject: 120, message: 1500 } as const;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** Best-effort throttle: state is per function instance, so it slows bursts but is not a hard quota. */
 export const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -37,7 +38,11 @@ export interface ContactPayload {
   readonly website: string;
 }
 
-function json(status: number, body: { ok: true } | { ok: false; error: ErrorCode }, headers?: HeadersInit): Response {
+function json(
+  status: number,
+  body: { ok: true } | { ok: false; error: ErrorCode },
+  headers?: HeadersInit,
+): Response {
   return Response.json(body, {
     status,
     headers: { 'Cache-Control': 'no-store', ...headers },
@@ -83,7 +88,8 @@ export function singleLine(value: string): string {
 export function parse(raw: unknown): ContactPayload | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const record = raw as Record<string, unknown>;
-  const text = (key: string): string => (typeof record[key] === 'string' ? (record[key] as string) : '');
+  const text = (key: string): string =>
+    typeof record[key] === 'string' ? (record[key] as string) : '';
 
   const payload: ContactPayload = {
     name: singleLine(text('name')),
@@ -94,10 +100,14 @@ export function parse(raw: unknown): ContactPayload | null {
   };
 
   const valid =
-    payload.name.length > 0 && payload.name.length <= LIMITS.name &&
-    payload.email.length <= LIMITS.email && EMAIL_PATTERN.test(payload.email) &&
-    payload.subject.length > 0 && payload.subject.length <= LIMITS.subject &&
-    payload.message.length > 0 && payload.message.length <= LIMITS.message;
+    payload.name.length > 0 &&
+    payload.name.length <= LIMITS.name &&
+    payload.email.length <= LIMITS.email &&
+    EMAIL_PATTERN.test(payload.email) &&
+    payload.subject.length > 0 &&
+    payload.subject.length <= LIMITS.subject &&
+    payload.message.length > 0 &&
+    payload.message.length <= LIMITS.message;
 
   return valid ? payload : null;
 }
@@ -106,7 +116,11 @@ export async function POST(request: Request): Promise<Response> {
   if (!isSameOrigin(request)) return json(403, { ok: false, error: 'forbidden' });
 
   if (isRateLimited(clientIp(request))) {
-    return json(429, { ok: false, error: 'rate_limited' }, { 'Retry-After': String(RATE_WINDOW_MS / 1000) });
+    return json(
+      429,
+      { ok: false, error: 'rate_limited' },
+      { 'Retry-After': String(RATE_WINDOW_MS / 1000) },
+    );
   }
 
   const contentType = request.headers.get('content-type') ?? '';
@@ -124,7 +138,8 @@ export async function POST(request: Request): Promise<Response> {
   let raw: unknown;
   try {
     const body = await request.text();
-    if (new TextEncoder().encode(body).length > MAX_BODY_BYTES) return json(413, { ok: false, error: 'invalid' });
+    if (new TextEncoder().encode(body).length > MAX_BODY_BYTES)
+      return json(413, { ok: false, error: 'invalid' });
     raw = JSON.parse(body);
   } catch {
     return json(400, { ok: false, error: 'invalid' });

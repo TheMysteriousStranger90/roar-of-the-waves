@@ -10,9 +10,7 @@ import { APP_CONFIG } from '@core/tokens/app-config.token';
   template: `
     <footer class="footer">
       <div class="shell footer__inner">
-        <p class="footer__note">
-          {{ config.projectName }} — {{ t().footer.tagline }}
-        </p>
+        <p class="footer__note">{{ config.projectName }} — {{ t().footer.tagline }}</p>
 
         <ul class="footer__links">
           @for (link of config.social; track link.href) {
@@ -28,7 +26,9 @@ import { APP_CONFIG } from '@core/tokens/app-config.token';
       <div class="shell footer__credit">
         <small>
           {{ t().footer.madeBy }}
-          <a [href]="config.developer.website" target="_blank" rel="noopener noreferrer">{{ config.developer.name }}</a>
+          <a [href]="config.developer.website" target="_blank" rel="noopener noreferrer">{{
+            config.developer.name
+          }}</a>
           <span aria-hidden="true">·</span>
           <a [href]="config.developer.github" target="_blank" rel="noopener noreferrer">GitHub</a>
           <span aria-hidden="true">·</span>
@@ -55,8 +55,16 @@ import { APP_CONFIG } from '@core/tokens/app-config.token';
       color: var(--c-mute);
     }
 
-    .footer__links { display: flex; gap: var(--space-m); list-style: none; margin: 0; padding: 0; }
-    .footer__links a:hover { color: var(--c-ink); }
+    .footer__links {
+      display: flex;
+      gap: var(--space-m);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .footer__links a:hover {
+      color: var(--c-ink);
+    }
 
     .footer__credit {
       margin-top: var(--space-s);
@@ -67,9 +75,16 @@ import { APP_CONFIG } from '@core/tokens/app-config.token';
       text-align: right;
     }
 
-    .footer__credit a { transition: color 300ms var(--ease); }
-    .footer__credit a:hover { color: var(--c-ink); }
-    .footer__credit span { padding-inline: 0.4em; opacity: 0.6; }
+    .footer__credit a {
+      transition: color 300ms var(--ease);
+    }
+    .footer__credit a:hover {
+      color: var(--c-ink);
+    }
+    .footer__credit span {
+      padding-inline: 0.4em;
+      opacity: 0.6;
+    }
   `,
 })
 export class SiteFooterComponent {

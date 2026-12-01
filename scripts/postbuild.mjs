@@ -73,7 +73,9 @@ for (const page of pages) {
 }
 
 if (heroPages !== 2) throw new Error(`postbuild: expected 2 home pages, found ${heroPages}`);
-console.log(`postbuild: hero preload on ${heroPages} pages, Cyrillic font preloads on ${russianPages} pages`);
+console.log(
+  `postbuild: hero preload on ${heroPages} pages, Cyrillic font preloads on ${russianPages} pages`,
+);
 
 const shell = await readFile(join(browserDir, 'index.csr.html'), 'utf8');
 
@@ -81,7 +83,10 @@ if (!shell.includes('<head>')) {
   throw new Error('postbuild: <head> not found in index.csr.html');
 }
 
-const notFound = shell.replace('<head>', '<head>\n  <meta name="robots" content="noindex, follow" />');
+const notFound = shell.replace(
+  '<head>',
+  '<head>\n  <meta name="robots" content="noindex, follow" />',
+);
 await writeFile(join(browserDir, '404.html'), notFound, 'utf8');
 
 console.log('postbuild: wrote 404.html');

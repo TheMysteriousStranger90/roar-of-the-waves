@@ -17,11 +17,12 @@ import { SeoService } from '@core/services/seo.service';
 import { APP_CONFIG } from '@core/tokens/app-config.token';
 import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.directive';
 
+import { CONTACT_EMAIL_PATTERN, CONTACT_LIMITS } from './contact-rules';
+
 type Field = 'name' | 'email' | 'subject' | 'message';
 type FieldError = 'required' | 'invalidEmail' | null;
 type SendState = 'idle' | 'sending' | 'success' | 'error' | 'rateLimited';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const COPIED_RESET_MS = 2000;
 const ENDPOINT = '/api/contact';
 
@@ -50,14 +51,25 @@ const ENDPOINT = '/api/contact';
               [attr.aria-label]="t().contact.copyAriaLabel"
               (click)="copyEmail()"
             >
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-                   stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
                 <rect x="9" y="9" width="11" height="11" />
                 <path d="M5 15V5a1 1 0 0 1 1-1h10" />
               </svg>
               <span>{{ copied() ? t().contact.copied : t().contact.copy }}</span>
             </button>
-            <span class="visually-hidden" role="status">{{ copied() ? t().contact.copied : '' }}</span>
+            <span class="visually-hidden" role="status">{{
+              copied() ? t().contact.copied : ''
+            }}</span>
           </div>
         </div>
 
@@ -69,103 +81,131 @@ const ENDPOINT = '/api/contact';
             would be wiped by the first render and "Send" would do a plain GET form submission.
           -->
           <fieldset class="form__fields" [disabled]="!hydrated()">
-          <div class="form__row">
+            <div class="form__row">
+              <div class="field">
+                <label class="field__label" for="contact-name">{{ t().contact.form.name }}</label>
+                <input
+                  id="contact-name"
+                  class="field__control"
+                  type="text"
+                  autocomplete="name"
+                  [attr.maxlength]="limits.name"
+                  [value]="name()"
+                  [attr.aria-invalid]="showError('name') ? 'true' : null"
+                  [attr.aria-describedby]="showError('name') ? 'contact-name-error' : null"
+                  (input)="name.set(read($event))"
+                  (blur)="touch('name')"
+                />
+                @if (showError('name')) {
+                  <p class="field__error" id="contact-name-error">{{ errorText(errors().name) }}</p>
+                }
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="contact-email">{{ t().contact.form.email }}</label>
+                <input
+                  id="contact-email"
+                  class="field__control"
+                  type="email"
+                  autocomplete="email"
+                  inputmode="email"
+                  [attr.maxlength]="limits.email"
+                  [value]="email()"
+                  [attr.aria-invalid]="showError('email') ? 'true' : null"
+                  [attr.aria-describedby]="showError('email') ? 'contact-email-error' : null"
+                  (input)="email.set(read($event))"
+                  (blur)="touch('email')"
+                />
+                @if (showError('email')) {
+                  <p class="field__error" id="contact-email-error">
+                    {{ errorText(errors().email) }}
+                  </p>
+                }
+              </div>
+            </div>
+
             <div class="field">
-              <label class="field__label" for="contact-name">{{ t().contact.form.name }}</label>
+              <label class="field__label" for="contact-subject">{{
+                t().contact.form.subject
+              }}</label>
               <input
-                id="contact-name"
+                id="contact-subject"
                 class="field__control"
                 type="text"
-                autocomplete="name"
-                maxlength="80"
-                [value]="name()"
-                [attr.aria-invalid]="showError('name') ? 'true' : null"
-                [attr.aria-describedby]="showError('name') ? 'contact-name-error' : null"
-                (input)="name.set(read($event))"
-                (blur)="touch('name')"
+                [attr.maxlength]="limits.subject"
+                [value]="subject()"
+                [attr.aria-invalid]="showError('subject') ? 'true' : null"
+                [attr.aria-describedby]="showError('subject') ? 'contact-subject-error' : null"
+                (input)="subject.set(read($event))"
+                (blur)="touch('subject')"
               />
-              @if (showError('name')) {
-                <p class="field__error" id="contact-name-error">{{ errorText(errors().name) }}</p>
+              @if (showError('subject')) {
+                <p class="field__error" id="contact-subject-error">
+                  {{ errorText(errors().subject) }}
+                </p>
               }
             </div>
 
             <div class="field">
-              <label class="field__label" for="contact-email">{{ t().contact.form.email }}</label>
-              <input
-                id="contact-email"
-                class="field__control"
-                type="email"
-                autocomplete="email"
-                inputmode="email"
-                maxlength="120"
-                [value]="email()"
-                [attr.aria-invalid]="showError('email') ? 'true' : null"
-                [attr.aria-describedby]="showError('email') ? 'contact-email-error' : null"
-                (input)="email.set(read($event))"
-                (blur)="touch('email')"
-              />
-              @if (showError('email')) {
-                <p class="field__error" id="contact-email-error">{{ errorText(errors().email) }}</p>
+              <label class="field__label" for="contact-message">{{
+                t().contact.form.message
+              }}</label>
+              <textarea
+                id="contact-message"
+                class="field__control field__control--area"
+                rows="5"
+                [attr.maxlength]="limits.message"
+                [value]="message()"
+                [attr.aria-invalid]="showError('message') ? 'true' : null"
+                [attr.aria-describedby]="showError('message') ? 'contact-message-error' : null"
+                (input)="message.set(read($event))"
+                (blur)="touch('message')"
+              ></textarea>
+              @if (showError('message')) {
+                <p class="field__error" id="contact-message-error">
+                  {{ errorText(errors().message) }}
+                </p>
               }
             </div>
-          </div>
 
-          <div class="field">
-            <label class="field__label" for="contact-subject">{{ t().contact.form.subject }}</label>
-            <input
-              id="contact-subject"
-              class="field__control"
-              type="text"
-              maxlength="120"
-              [value]="subject()"
-              [attr.aria-invalid]="showError('subject') ? 'true' : null"
-              [attr.aria-describedby]="showError('subject') ? 'contact-subject-error' : null"
-              (input)="subject.set(read($event))"
-              (blur)="touch('subject')"
-            />
-            @if (showError('subject')) {
-              <p class="field__error" id="contact-subject-error">{{ errorText(errors().subject) }}</p>
-            }
-          </div>
+            <!-- Honeypot: invisible to people, tempting to bots. Filled => the server drops the message. -->
+            <div class="form__trap" aria-hidden="true">
+              <label>
+                Website
+                <input
+                  type="text"
+                  tabindex="-1"
+                  autocomplete="off"
+                  [value]="website()"
+                  (input)="website.set(read($event))"
+                />
+              </label>
+            </div>
 
-          <div class="field">
-            <label class="field__label" for="contact-message">{{ t().contact.form.message }}</label>
-            <textarea
-              id="contact-message"
-              class="field__control field__control--area"
-              rows="5"
-              maxlength="1500"
-              [value]="message()"
-              [attr.aria-invalid]="showError('message') ? 'true' : null"
-              [attr.aria-describedby]="showError('message') ? 'contact-message-error' : null"
-              (input)="message.set(read($event))"
-              (blur)="touch('message')"
-            ></textarea>
-            @if (showError('message')) {
-              <p class="field__error" id="contact-message-error">{{ errorText(errors().message) }}</p>
-            }
-          </div>
-
-          <!-- Honeypot: invisible to people, tempting to bots. Filled => the server drops the message. -->
-          <div class="form__trap" aria-hidden="true">
-            <label>
-              Website
-              <input type="text" tabindex="-1" autocomplete="off"
-                     [value]="website()" (input)="website.set(read($event))" />
-            </label>
-          </div>
-
-          <div class="form__actions">
-            <button type="submit" class="form__send" [disabled]="state() === 'sending'"
-                    [attr.aria-busy]="state() === 'sending' ? 'true' : null">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-                   stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 3 10 14" />
-                <path d="M21 3 14.5 21l-3.5-7-7-3.5L21 3Z" />
-              </svg>
-              {{ state() === 'sending' ? t().contact.form.sending : t().contact.form.send }}
-            </button>
-          </div>
+            <div class="form__actions">
+              <button
+                type="submit"
+                class="form__send"
+                [disabled]="state() === 'sending'"
+                [attr.aria-busy]="state() === 'sending' ? 'true' : null"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 3 10 14" />
+                  <path d="M21 3 14.5 21l-3.5-7-7-3.5L21 3Z" />
+                </svg>
+                {{ state() === 'sending' ? t().contact.form.sending : t().contact.form.send }}
+              </button>
+            </div>
           </fieldset>
 
           @switch (state()) {
@@ -175,11 +215,15 @@ const ENDPOINT = '/api/contact';
             @case ('error') {
               <p class="form__status form__status--error" role="alert">
                 {{ t().contact.form.error }}
-                <a class="form__fallback" [href]="'mailto:' + config.contact.email">{{ config.contact.email }}</a>
+                <a class="form__fallback" [href]="'mailto:' + config.contact.email">{{
+                  config.contact.email
+                }}</a>
               </p>
             }
             @case ('rateLimited') {
-              <p class="form__status form__status--error" role="alert">{{ t().contact.form.rateLimited }}</p>
+              <p class="form__status form__status--error" role="alert">
+                {{ t().contact.form.rateLimited }}
+              </p>
             }
           }
         </form>
@@ -200,7 +244,9 @@ const ENDPOINT = '/api/contact';
       overflow-wrap: anywhere;
     }
 
-    .contact__lede { color: var(--c-mute); }
+    .contact__lede {
+      color: var(--c-mute);
+    }
 
     .contact__direct-heading {
       margin-block: var(--space-l) var(--space-s);
@@ -212,7 +258,9 @@ const ENDPOINT = '/api/contact';
       position: relative;
       border: 1px solid var(--c-line);
       border-inline-start: 2px solid var(--c-ink);
-      transition: border-color 300ms var(--ease), background 300ms var(--ease);
+      transition:
+        border-color 300ms var(--ease),
+        background 300ms var(--ease);
     }
 
     .direct:hover,
@@ -260,9 +308,14 @@ const ENDPOINT = '/api/contact';
       color: var(--c-mute);
       border: 1px solid var(--c-line);
       white-space: nowrap;
-      transition: color 300ms var(--ease), border-color 300ms var(--ease);
+      transition:
+        color 300ms var(--ease),
+        border-color 300ms var(--ease);
 
-      &:hover { color: var(--c-ink); border-color: var(--c-ink); }
+      &:hover {
+        color: var(--c-ink);
+        border-color: var(--c-ink);
+      }
     }
 
     /* Form */
@@ -286,7 +339,11 @@ const ENDPOINT = '/api/contact';
       gap: 1.1rem;
     }
 
-    .field { display: grid; gap: 0.4rem; align-content: start; }
+    .field {
+      display: grid;
+      gap: 0.4rem;
+      align-content: start;
+    }
 
     .field__label {
       font-size: var(--step--1);
@@ -306,9 +363,13 @@ const ENDPOINT = '/api/contact';
       background: transparent;
       border: 1px solid var(--c-line);
       border-radius: 0;
-      transition: border-color 300ms var(--ease), background 300ms var(--ease);
+      transition:
+        border-color 300ms var(--ease),
+        background 300ms var(--ease);
 
-      &:hover { border-color: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+      &:hover {
+        border-color: color-mix(in srgb, var(--c-ink) 45%, transparent);
+      }
 
       &:focus {
         outline: none;
@@ -316,10 +377,17 @@ const ENDPOINT = '/api/contact';
         background: var(--c-paper-dim);
       }
 
-      &[aria-invalid='true'] { border-color: var(--c-ink); border-inline-start-width: 3px; }
+      &[aria-invalid='true'] {
+        border-color: var(--c-ink);
+        border-inline-start-width: 3px;
+      }
     }
 
-    .field__control--area { min-height: 8rem; resize: vertical; line-height: 1.5; }
+    .field__control--area {
+      min-height: 8rem;
+      resize: vertical;
+      line-height: 1.5;
+    }
 
     .field__error {
       font-size: var(--step--1);
@@ -327,7 +395,9 @@ const ENDPOINT = '/api/contact';
       color: var(--c-ink);
     }
 
-    .form__actions { display: flex; }
+    .form__actions {
+      display: flex;
+    }
 
     .form__send {
       display: inline-flex;
@@ -340,9 +410,14 @@ const ENDPOINT = '/api/contact';
       color: var(--c-paper);
       background: var(--c-ink);
       border: 1px solid var(--c-ink);
-      transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+      transition:
+        background var(--dur) var(--ease),
+        color var(--dur) var(--ease);
 
-      &:hover:not(:disabled) { background: transparent; color: var(--c-ink); }
+      &:hover:not(:disabled) {
+        background: transparent;
+        color: var(--c-ink);
+      }
     }
 
     .form__status {
@@ -353,7 +428,10 @@ const ENDPOINT = '/api/contact';
       border-inline-start: 2px solid var(--c-ink);
     }
 
-    .form__status--error { border-inline-start-width: 4px; color: var(--c-ink); }
+    .form__status--error {
+      border-inline-start-width: 4px;
+      color: var(--c-ink);
+    }
 
     .form__trap {
       position: absolute;
@@ -363,7 +441,10 @@ const ENDPOINT = '/api/contact';
       overflow: hidden;
     }
 
-    .form__send:disabled { opacity: 0.55; cursor: progress; }
+    .form__send:disabled {
+      opacity: 0.55;
+      cursor: progress;
+    }
 
     .form__fallback {
       color: var(--c-ink);
@@ -385,13 +466,22 @@ const ENDPOINT = '/api/contact';
     }
 
     @media (max-width: 56rem) {
-      .contact { grid-template-columns: minmax(0, 1fr); }
+      .contact {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     @media (max-width: 36rem) {
-      .form__row { grid-template-columns: minmax(0, 1fr); }
-      .form__send { width: 100%; justify-content: center; }
-      .direct__copy span { display: none; }
+      .form__row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .form__send {
+        width: 100%;
+        justify-content: center;
+      }
+      .direct__copy span {
+        display: none;
+      }
     }
   `,
 })
@@ -401,6 +491,7 @@ export class ContactComponent {
   private readonly http = inject(HttpClient);
 
   protected readonly config = inject(APP_CONFIG);
+  protected readonly limits = CONTACT_LIMITS;
   protected readonly lang = inject(LanguageService);
   protected readonly t = this.lang.dict;
 
@@ -422,7 +513,7 @@ export class ContactComponent {
     name: this.name().trim() ? null : 'required',
     email: !this.email().trim()
       ? 'required'
-      : EMAIL_PATTERN.test(this.email().trim())
+      : CONTACT_EMAIL_PATTERN.test(this.email().trim())
         ? null
         : 'invalidEmail',
     subject: this.subject().trim() ? null : 'required',

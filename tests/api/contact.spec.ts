@@ -2,6 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  CONTACT_EMAIL_PATTERN,
+  CONTACT_LIMITS,
+} from '../../src/app/features/contact/contact-rules';
+import {
+  EMAIL_PATTERN,
   GET,
   LIMITS,
   MAX_BODY_BYTES,
@@ -46,6 +51,14 @@ function request(
 async function errorOf(response: Response): Promise<string | undefined> {
   return ((await response.json()) as { error?: string }).error;
 }
+
+describe('validation rules', () => {
+  it('match the rules of the contact form', () => {
+    expect(LIMITS).toEqual(CONTACT_LIMITS);
+    expect(EMAIL_PATTERN.source).toBe(CONTACT_EMAIL_PATTERN.source);
+    expect(EMAIL_PATTERN.flags).toBe(CONTACT_EMAIL_PATTERN.flags);
+  });
+});
 
 describe('singleLine', () => {
   it('collapses line breaks so a header cannot be injected', () => {

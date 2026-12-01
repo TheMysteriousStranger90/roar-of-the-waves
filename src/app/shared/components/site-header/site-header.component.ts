@@ -1,25 +1,12 @@
-import { DOCUMENT, PlatformLocation } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
+import { PlatformLocation } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
 import { localizePath } from '@core/i18n/localized-path';
 import { LanguageService } from '@core/services/language.service';
-
-type Theme = 'light' | 'dark';
-
-/** Shared with public/theme-init.js, which applies the saved theme before first paint. */
-const THEME_STORAGE_KEY = 'rotw-theme';
-/** Browser UI colour per theme: mirrors --c-paper in src/styles/_tokens.scss and public/theme-init.js. */
-const THEME_COLOR: Record<Theme, string> = { dark: '#0a0a0a', light: '#f4f3f1' };
+import { ThemeService } from '@core/services/theme.service';
 
 @Component({
   selector: 'rotw-site-header',
@@ -32,10 +19,17 @@ const THEME_COLOR: Record<Theme, string> = { dark: '#0a0a0a', light: '#f4f3f1' }
         <a class="header__brand display" [routerLink]="lang.link('/')">Roar of the Waves</a>
 
         <nav class="header__nav" [attr.aria-label]="t().header.navLabel">
-          <a [routerLink]="lang.link('/')" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">{{ t().nav.home }}</a>
+          <a
+            [routerLink]="lang.link('/')"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            >{{ t().nav.home }}</a
+          >
           <a [routerLink]="lang.link('/music')" routerLinkActive="is-active">{{ t().nav.music }}</a>
           <a [routerLink]="lang.link('/about')" routerLinkActive="is-active">{{ t().nav.about }}</a>
-          <a [routerLink]="lang.link('/contact')" routerLinkActive="is-active">{{ t().nav.contact }}</a>
+          <a [routerLink]="lang.link('/contact')" routerLinkActive="is-active">{{
+            t().nav.contact
+          }}</a>
         </nav>
 
         <div class="header__controls">
@@ -53,10 +47,14 @@ const THEME_COLOR: Record<Theme, string> = { dark: '#0a0a0a', light: '#f4f3f1' }
           <button
             type="button"
             class="header__pill"
-            [attr.aria-label]="theme() === 'dark' ? t().header.themeLightAriaLabel : t().header.themeDarkAriaLabel"
-            (click)="toggleTheme()"
+            [attr.aria-label]="
+              theme.theme() === 'dark'
+                ? t().header.themeLightAriaLabel
+                : t().header.themeDarkAriaLabel
+            "
+            (click)="theme.toggle()"
           >
-            {{ theme() === 'dark' ? t().header.themeLight : t().header.themeDark }}
+            {{ theme.theme() === 'dark' ? t().header.themeLight : t().header.themeDark }}
           </button>
         </div>
       </div>
@@ -100,7 +98,10 @@ const THEME_COLOR: Record<Theme, string> = { dark: '#0a0a0a', light: '#f4f3f1' }
       color: var(--c-mute);
       transition: color 300ms var(--ease);
     }
-    .header__nav a:hover, .header__nav a.is-active { color: var(--c-ink); }
+    .header__nav a:hover,
+    .header__nav a.is-active {
+      color: var(--c-ink);
+    }
 
     .header__controls {
       display: flex;
@@ -118,7 +119,9 @@ const THEME_COLOR: Record<Theme, string> = { dark: '#0a0a0a', light: '#f4f3f1' }
       border: 1px solid var(--c-line);
       padding: 0.4rem 0.9rem;
       white-space: nowrap;
-      transition: border-color 300ms var(--ease), color 300ms var(--ease);
+      transition:
+        border-color 300ms var(--ease),
+        color 300ms var(--ease);
     }
 
     .header__pill:hover {
@@ -127,24 +130,33 @@ const THEME_COLOR: Record<Theme, string> = { dark: '#0a0a0a', light: '#f4f3f1' }
     }
 
     @media (max-width: 46rem) {
-      .header__inner { flex-wrap: wrap; row-gap: 0.75rem; }
-      .header__brand { flex: 1 1 100%; }
-      .header__nav { flex: 1 1 100%; gap: 1rem; }
+      .header__inner {
+        flex-wrap: wrap;
+        row-gap: 0.75rem;
+      }
+      .header__brand {
+        flex: 1 1 100%;
+      }
+      .header__nav {
+        flex: 1 1 100%;
+        gap: 1rem;
+      }
     }
 
     @media (max-width: 26rem) {
-      .header__nav { gap: 0.75rem; }
+      .header__nav {
+        gap: 0.75rem;
+      }
     }
   `,
 })
 export class SiteHeaderComponent {
-  private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
 
   protected readonly lang = inject(LanguageService);
   protected readonly t = this.lang.dict;
 
-  protected readonly theme = signal<Theme>(this.readInitialTheme());
+  protected readonly theme = inject(ThemeService);
 
   /**
    * Path of the current page, without query or fragment. Starts from the browser/request path
@@ -165,37 +177,4 @@ export class SiteHeaderComponent {
   protected readonly otherLangPath = computed(() =>
     localizePath(this.currentPath(), this.lang.otherLang()),
   );
-
-  constructor() {
-    effect(() => {
-      const value = this.theme();
-      this.document.documentElement.setAttribute('data-theme', value);
-      this.document
-        .querySelector('meta[name="theme-color"]')
-        ?.setAttribute('content', THEME_COLOR[value]);
-    });
-  }
-
-  /** Only an explicit choice is stored; until then every visit starts with the default theme. */
-  protected toggleTheme(): void {
-    const next: Theme = this.theme() === 'dark' ? 'light' : 'dark';
-    this.theme.set(next);
-    try {
-      this.document.defaultView?.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      /* storage unavailable — non-critical */
-    }
-  }
-
-  private readInitialTheme(): Theme {
-    const view = this.document.defaultView;
-    try {
-      const stored = view?.localStorage.getItem(THEME_STORAGE_KEY);
-      if (stored === 'dark' || stored === 'light') return stored;
-    } catch {
-      /* ignore */
-    }
-    // Dark is the default theme on first visit.
-    return 'dark';
-  }
 }
