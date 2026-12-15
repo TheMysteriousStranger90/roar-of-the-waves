@@ -40,13 +40,13 @@
     "@angular/compiler-cli": "^22.3.0",
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^22.20.7",
     "angular-eslint": "^22.8.0",
-    "eslint": "^10.16.0",
-    "prettier": "^3.10.1",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.2",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.33.1",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   }
 }
