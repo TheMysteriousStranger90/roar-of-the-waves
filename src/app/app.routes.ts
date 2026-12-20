@@ -33,6 +33,10 @@ const pages = (): Routes => [
     loadComponent: () => import('@features/about/about.component').then((m) => m.AboutComponent),
   },
   {
+    path: 'photos',
+    loadComponent: () => import('@features/photos/photos.component').then((m) => m.PhotosComponent),
+  },
+  {
     path: 'contact',
     loadComponent: () =>
       import('@features/contact/contact.component').then((m) => m.ContactComponent),

@@ -24,6 +24,7 @@ export interface Dictionary {
     readonly music: string;
     readonly coordinates: string;
     readonly about: string;
+    readonly photos: string;
     readonly contact: string;
   };
   readonly header: {
@@ -134,6 +135,21 @@ export interface Dictionary {
     readonly paragraph1: string;
     readonly paragraph2: string;
   };
+  readonly photos: {
+    readonly eyebrow: string;
+    readonly title: string;
+    /** Accessible name of the year tabs. */
+    readonly yearsLabel: string;
+    /** Accessible name of the grid button; `{alt}` is replaced with the photo's alt text. */
+    readonly openPhoto: string;
+    readonly lightbox: {
+      readonly dialog: string;
+      readonly close: string;
+      readonly previous: string;
+      readonly next: string;
+      readonly openOriginal: string;
+    };
+  };
   readonly contact: {
     readonly eyebrow: string;
     readonly title: string;
@@ -183,6 +199,7 @@ export interface Dictionary {
     readonly music: { readonly title: string; readonly description: string };
     readonly coordinates: { readonly title: string; readonly description: string };
     readonly about: { readonly title: string; readonly description: string };
+    readonly photos: { readonly title: string; readonly description: string };
     readonly contact: { readonly title: string; readonly description: string };
     readonly aiCheck: { readonly title: string; readonly description: string };
   };
@@ -195,6 +212,7 @@ export const translations: Record<Lang, Dictionary> = {
       music: 'Music',
       coordinates: 'Coordinates',
       about: 'About',
+      photos: 'Photos',
       contact: 'Contact',
     },
     header: {
@@ -340,6 +358,19 @@ export const translations: Record<Lang, Dictionary> = {
       paragraph2:
         'For the creator behind Roar of the Waves, music is not a profession, but a vital way to speak when words fall short. His only formal musical training is six years of private piano lessons at a local music school, alongside a short period playing in a gothic metal band. Those years left their mark, becoming the soil for a later attempt to bridge two distant musical worlds that have deeply shaped its creator: the heavy, expressive grandeur of Russian classical music (Sergei Rachmaninoff, Alexander Scriabin, Sergei Prokofiev, Alexander Glazunov, among others) and the nostalgic, melancholic film scores of 1960s and 1970s French and Italian cinema (François de Roubaix, Philippe Sarde, Ennio Morricone, Franco Mannino, and many more).',
     },
+    photos: {
+      eyebrow: 'Photos',
+      title: 'A Mirror of the Past and Present',
+      yearsLabel: 'Years',
+      openPhoto: 'Open photo: {alt}',
+      lightbox: {
+        dialog: 'Photo viewer',
+        close: 'Close',
+        previous: 'Previous photo',
+        next: 'Next photo',
+        openOriginal: 'Open original ↗',
+      },
+    },
     contact: {
       eyebrow: 'Contact',
       title: 'Let’s talk',
@@ -406,6 +437,11 @@ export const translations: Record<Lang, Dictionary> = {
         description:
           'The story behind Roar of the Waves: Russian romantic classicism meets 1960s–70s French and Italian film scores.',
       },
+      photos: {
+        title: 'Photos',
+        description:
+          'A Mirror of the Past and Present — photos of the artist behind Roar of the Waves, by year.',
+      },
       contact: {
         title: 'Contact',
         description:
@@ -424,6 +460,7 @@ export const translations: Record<Lang, Dictionary> = {
       music: 'Музыка',
       coordinates: 'Координаты',
       about: 'О проекте',
+      photos: 'Фото',
       contact: 'Контакты',
     },
     header: {
@@ -568,6 +605,19 @@ export const translations: Record<Lang, Dictionary> = {
       paragraph2:
         'Для создателя Roar of the Waves музыка — не профессия, а насущный способ говорить тогда, когда не хватает слов. Его единственное формальное музыкальное образование — шесть лет индивидуальных занятий по классу фортепиано в местной музыкальной школе, наряду с недолгим периодом игры в готик-метал группе. Те годы оставили свой след, став почвой для более поздней попытки соединить два далёких музыкальных мира, глубоко повлиявших на его автора: тяжёлое, выразительное величие русской классической музыки (Сергей Рахманинов, Александр Скрябин, Сергей Прокофьев, Александр Глазунов и другие) и ностальгичные, меланхоличные саундтреки французского и итальянского кино 1960-х и 1970-х годов (Франсуа де Рубэ, Филипп Сард, Эннио Морриконе, Франко Маннино и многие другие).',
     },
+    photos: {
+      eyebrow: 'Фото',
+      title: 'Зеркало прошлого и настоящего',
+      yearsLabel: 'Годы',
+      openPhoto: 'Открыть фото: {alt}',
+      lightbox: {
+        dialog: 'Просмотр фото',
+        close: 'Закрыть',
+        previous: 'Предыдущее фото',
+        next: 'Следующее фото',
+        openOriginal: 'Открыть оригинал ↗',
+      },
+    },
     contact: {
       eyebrow: 'Контакты',
       title: 'Давайте поговорим',
@@ -631,6 +681,11 @@ export const translations: Record<Lang, Dictionary> = {
         title: 'О проекте',
         description:
           'История Roar of the Waves: русский романтический классицизм встречается с французскими и итальянскими киносаундтреками 1960–70-х годов.',
+      },
+      photos: {
+        title: 'Фото',
+        description:
+          'Зеркало прошлого и настоящего — фотографии автора проекта Roar of the Waves по годам.',
       },
       contact: {
         title: 'Контакты',

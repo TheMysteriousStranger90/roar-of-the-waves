@@ -49,3 +49,32 @@ test('AI-check tabs follow the WAI-ARIA tabs pattern', async ({ page }) => {
   await page.getByRole('tab', { name: 'WaveSpeed' }).click();
   await expect(page.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'tab-wavespeed');
 });
+
+test.describe('photos page', () => {
+  test('selects the newest year and opens the photo in the lightbox', async ({ page }) => {
+    await page.goto('/photos');
+    const year = page.getByRole('tab', { name: '2026' });
+    await expect(year).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'tab-2026');
+
+    const open = page.getByRole('button', { name: /^Open photo: Black-and-white portrait/ });
+    await open.click();
+    const viewer = page.getByRole('dialog', { name: 'Photo viewer' });
+    await expect(viewer).toBeVisible();
+    await expect(viewer.getByRole('img')).toHaveAttribute('src', /2026-portrait\.webp$/);
+    await expect(viewer.locator('.lb__caption')).toHaveCount(0);
+
+    await page.keyboard.press('Escape');
+    await expect(viewer).toBeHidden();
+    await expect(open).toBeFocused();
+  });
+
+  test('is translated under /ru', async ({ page }) => {
+    await page.goto('/ru/photos');
+    await expect(page.locator('h1')).toHaveText('Зеркало прошлого и настоящего');
+    await expect(page.getByRole('tablist', { name: 'Годы' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /^Открыть фото: Чёрно-белый портрет/ }),
+    ).toBeVisible();
+  });
+});
