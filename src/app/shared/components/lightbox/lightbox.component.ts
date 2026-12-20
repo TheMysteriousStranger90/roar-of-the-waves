@@ -11,6 +11,7 @@ import {
 export interface LightboxItem {
   readonly src: string;
   readonly alt: string;
+  /** Shown under the image; an empty caption shows nothing. */
   readonly caption: string;
 }
 
@@ -92,7 +93,11 @@ const SWIPE_THRESHOLD_PX = 50;
           }
         </div>
 
-        <p class="lb__caption">{{ item.caption }}</p>
+        @if (item.caption) {
+          <p class="lb__caption">{{ item.caption }}</p>
+        } @else {
+          <div class="lb__spacer" aria-hidden="true"></div>
+        }
       }
     </dialog>
   `,
@@ -209,6 +214,11 @@ const SWIPE_THRESHOLD_PX = 50;
       font-size: var(--step--1);
       letter-spacing: 0.08em;
       color: var(--lb-mute);
+    }
+
+    /* Without a caption, keeps the image off the bottom edge. */
+    .lb__spacer {
+      height: 1.5rem;
     }
 
     @media (max-width: 40rem) {

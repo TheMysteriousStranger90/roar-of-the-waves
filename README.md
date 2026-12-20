@@ -38,7 +38,7 @@ every route into its own `index.html`) and then `scripts/postbuild.mjs`, which w
 
 ## Prerendering, SEO and hosting
 
-- All pages exist twice — English at `/`, `/music`, `/ai-check`, `/coordinates`, `/about`, `/contact` and Russian under
+- All pages exist twice — English at `/`, `/music`, `/ai-check`, `/coordinates`, `/about`, `/photos`, `/contact` and Russian under
   `/ru/…` — and are prerendered at build time, so crawlers and link-preview bots (Telegram, VK, Facebook, X)
   get the real HTML: title, description, Open Graph / Twitter tags, canonical and `hreflang` links.
 - `src/index.html` carries static Open Graph defaults; `SeoService` overwrites them per page and language.
@@ -46,6 +46,9 @@ every route into its own `index.html`) and then `scripts/postbuild.mjs`, which w
 - Unknown URLs get the real `404.html` with HTTP status 404 and `noindex` (no catch-all rewrite in `vercel.json`).
 - Adding a page: add it to `pages()` in `src/app/app.routes.ts`, call `SeoService.apply` with a language-neutral
   `path`, add the URL (both languages) to `public/sitemap.xml`. Use `LanguageService.link('/path')` for internal links.
+- Adding a photo: put `<slug>.jpg` (the original, for the lightbox) and `<slug>-thumb.webp` (~800 px wide, for the
+  grid) into `src/assets/images/photos/` and add an entry (year, alt text in EN and RU, thumbnail size) to `PHOTOS` in
+  `src/app/features/photos/photos.data.ts`. A new year gets its own tab on the Photos page automatically.
 - `vercel.json` sets the Content-Security-Policy. `style-src` needs `'unsafe-inline'` because Angular injects
   component styles as `<style>` elements; `script-src` is `'self'` only, which is why `inlineCritical` is switched off in
   `angular.json` (it would add an inline `onload` handler) and the theme bootstrap lives in `public/theme-init.js`.
@@ -76,7 +79,7 @@ src/
 ├── app/
 │   ├── core/        # services, models, tokens, i18n dictionary
 │   ├── shared/      # reusable components, pipes, directives
-│   └── features/    # pages (home, music, ai-check, coordinates, about, contact, not-found)
+│   └── features/    # pages (home, music, ai-check, coordinates, about, photos, contact, not-found)
 ├── assets/data/     # track catalogue
 ├── main.ts          # browser entry
 ├── main.server.ts   # prerender entry

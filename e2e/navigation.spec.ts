@@ -44,6 +44,7 @@ test('main navigation reaches every section', async ({ page }) => {
   for (const [label, path] of [
     ['Music', '/music'],
     ['About', '/about'],
+    ['Photos', '/photos'],
     ['Contact', '/contact'],
     ['Home', '/'],
   ] as const) {

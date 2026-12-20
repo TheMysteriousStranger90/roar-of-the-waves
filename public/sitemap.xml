@@ -61,6 +61,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://roar-of-the-waves.vercel.app/about"/>
   </url>
   <url>
+    <loc>https://roar-of-the-waves.vercel.app/photos</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roar-of-the-waves.vercel.app/photos"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roar-of-the-waves.vercel.app/ru/photos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roar-of-the-waves.vercel.app/photos"/>
+  </url>
+  <url>
+    <loc>https://roar-of-the-waves.vercel.app/ru/photos</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roar-of-the-waves.vercel.app/photos"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roar-of-the-waves.vercel.app/ru/photos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roar-of-the-waves.vercel.app/photos"/>
+  </url>
+  <url>
     <loc>https://roar-of-the-waves.vercel.app/contact</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://roar-of-the-waves.vercel.app/contact"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://roar-of-the-waves.vercel.app/ru/contact"/>
