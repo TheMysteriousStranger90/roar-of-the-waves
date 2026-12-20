@@ -137,7 +137,9 @@ export interface Dictionary {
   };
   readonly photos: {
     readonly eyebrow: string;
-    readonly title: string;
+    /** The title is set on two lines, like the About page. */
+    readonly titleLine1: string;
+    readonly titleLine2: string;
     /** Accessible name of the year tabs. */
     readonly yearsLabel: string;
     /** Accessible name of the grid button; `{alt}` is replaced with the photo's alt text. */
@@ -360,7 +362,8 @@ export const translations: Record<Lang, Dictionary> = {
     },
     photos: {
       eyebrow: 'Photos',
-      title: 'A Mirror of the Past and Present',
+      titleLine1: 'A Mirror of the Past',
+      titleLine2: 'and Present',
       yearsLabel: 'Years',
       openPhoto: 'Open photo: {alt}',
       lightbox: {
@@ -607,7 +610,8 @@ export const translations: Record<Lang, Dictionary> = {
     },
     photos: {
       eyebrow: 'Фото',
-      title: 'Зеркало прошлого и настоящего',
+      titleLine1: 'Зеркало прошлого',
+      titleLine2: 'и настоящего',
       yearsLabel: 'Годы',
       openPhoto: 'Открыть фото: {alt}',
       lightbox: {

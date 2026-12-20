@@ -13,7 +13,7 @@ import { LightboxComponent, LightboxItem } from '@shared/components/lightbox/lig
 import { RevealOnScrollDirective } from '@shared/directives/reveal-on-scroll.directive';
 import { TablistKeyboardDirective } from '@shared/directives/tablist-keyboard.directive';
 
-import { PHOTOS, PHOTO_IMAGE_DIR, groupByYear } from './photos.data';
+import { PHOTOS, groupByYear, photoSrc, photoThumb } from './photos.data';
 
 /** `src` is the full photo (lightbox); `thumb` is the small grid copy. */
 interface PhotoView extends LightboxItem {
@@ -39,7 +39,8 @@ interface YearView {
     <section class="section">
       <div class="shell">
         <p class="eyebrow">{{ c().eyebrow }}</p>
-        <h1 class="page-title display">{{ c().title }}</h1>
+        <!-- The space before <br> keeps "Past" and "and" apart in the heading text. -->
+        <h1 class="page-title display">{{ c().titleLine1 }} <br />{{ c().titleLine2 }}</h1>
 
         @if (active(); as group) {
           <div class="tabs" role="tablist" rotwTablistKeyboard [attr.aria-label]="c().yearsLabel">
@@ -137,7 +138,9 @@ interface YearView {
       margin: 0;
       padding: 0;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+      /* auto-fit collapses the empty tracks, so a short row (even a single photo) sits centred. */
+      grid-template-columns: repeat(auto-fit, min(100%, 22rem));
+      justify-content: center;
       gap: var(--space-m);
       align-items: start;
     }
@@ -184,8 +187,8 @@ export class PhotosComponent {
         return {
           slug: photo.slug,
           openLabel: openPhoto.replace('{alt}', alt),
-          src: `${PHOTO_IMAGE_DIR}/${photo.slug}.webp`,
-          thumb: `${PHOTO_IMAGE_DIR}/${photo.slug}-thumb.webp`,
+          src: photoSrc(photo.slug),
+          thumb: photoThumb(photo.slug),
           thumbWidth: photo.thumbWidth,
           thumbHeight: photo.thumbHeight,
           alt,

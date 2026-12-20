@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { PHOTOS, Photo, groupByYear } from './photos.data';
+import { PHOTOS, Photo, groupByYear, photoSrc, photoThumb } from './photos.data';
 
 const photo = (slug: string, year: number): Photo => ({
   slug,
@@ -36,16 +36,16 @@ describe('groupByYear', () => {
 
 /** Content checks: a typo in a slug would otherwise show a broken image on the site. */
 describe('PHOTOS', () => {
-  const imageFile = (name: string): string =>
-    fileURLToPath(new URL(`../../../assets/images/photos/${name}`, import.meta.url));
+  /** `/assets/…` URL → file under `src/assets/`. */
+  const fileOf = (url: string): string => fileURLToPath(new URL(`../../..${url}`, import.meta.url));
 
   it('has unique slugs', () => {
     expect(new Set(PHOTOS.map((p) => p.slug)).size).toBe(PHOTOS.length);
   });
 
   it.each(PHOTOS.map((p) => [p.slug]))('%s: the photo and its thumbnail exist', (slug) => {
-    expect(existsSync(imageFile(`${slug}.webp`))).toBe(true);
-    expect(existsSync(imageFile(`${slug}-thumb.webp`))).toBe(true);
+    expect(existsSync(fileOf(photoSrc(slug)))).toBe(true);
+    expect(existsSync(fileOf(photoThumb(slug)))).toBe(true);
   });
 
   it('has alt text in both languages', () => {

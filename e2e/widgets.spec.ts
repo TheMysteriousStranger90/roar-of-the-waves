@@ -61,7 +61,7 @@ test.describe('photos page', () => {
     await open.click();
     const viewer = page.getByRole('dialog', { name: 'Photo viewer' });
     await expect(viewer).toBeVisible();
-    await expect(viewer.getByRole('img')).toHaveAttribute('src', /2026-portrait\.webp$/);
+    await expect(viewer.getByRole('img')).toHaveAttribute('src', /2026-portrait\.jpg$/);
     await expect(viewer.locator('.lb__caption')).toHaveCount(0);
 
     await page.keyboard.press('Escape');

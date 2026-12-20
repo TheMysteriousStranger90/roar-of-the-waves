@@ -1,11 +1,18 @@
 /**
  * Photos shown on the Photos page, grouped into year tabs.
  *
- * Every `<slug>.webp` in `src/assets/images/photos/` is the full photo (shown in the lightbox);
- * `<slug>-thumb.webp` is a small copy for the grid. The alt text is stored here in both languages,
- * so the dictionary does not grow with every new photo.
+ * Every `<slug>.jpg` in `src/assets/images/photos/` is the original photo, served as is (no
+ * re-encoding, so no quality loss) in the lightbox; `<slug>-thumb.webp` is a copy about 800 px wide
+ * for the grid, sharp on 2× screens. The alt text is stored here in both languages, so the
+ * dictionary does not grow with every new photo.
  */
 export const PHOTO_IMAGE_DIR = '/assets/images/photos';
+
+/** Original photo, shown in the lightbox. */
+export const photoSrc = (slug: string): string => `${PHOTO_IMAGE_DIR}/${slug}.jpg`;
+
+/** Grid thumbnail. */
+export const photoThumb = (slug: string): string => `${PHOTO_IMAGE_DIR}/${slug}-thumb.webp`;
 
 export interface Photo {
   readonly slug: string;
@@ -28,8 +35,8 @@ export const PHOTOS: readonly Photo[] = [
     year: 2026,
     altEn: 'Black-and-white portrait of the artist behind Roar of the Waves',
     altRu: 'Чёрно-белый портрет автора проекта Roar of the Waves',
-    thumbWidth: 480,
-    thumbHeight: 645,
+    thumbWidth: 800,
+    thumbHeight: 1075,
   },
 ];
 
